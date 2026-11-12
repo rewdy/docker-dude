@@ -12,10 +12,10 @@
 
 ## 2. Freshness engine
 
-- [ ] 2.1 Implement status derivation (pulled-not-recreated, newer available, built locally, current, unknown) with the documented priority; verify a table test over every combination of local and remote facts
-- [ ] 2.2 Implement the checker: concurrency cap of four, 15 s per-check timeout, deduplication by reference, ten-minute in-memory cache, re-check that clears the cache, and no command-log entries; verify tests with a fake executor and fake clock for each behaviour
-- [ ] 2.3 Implement age formatting and the caution threshold used only when the upstream answer is unknown; verify boundary tests at just under and over 60 days
-- [ ] 2.4 Add explainers for each status and for the images view in `internal/explain` (newer available, built locally, pulled-not-recreated, unknown, current, environment warning), each with the exact fix command; verify the existing coverage test is extended and fails if a status has no entry
+- [x] 2.1 Implement status derivation (pulled-not-recreated, newer available, built locally, current, unknown) with the documented priority; verify a table test over every combination of local and remote facts
+- [x] 2.2 Implement the checker: concurrency cap of four, 15 s per-check timeout, deduplication by reference, ten-minute in-memory cache, re-check that clears the cache, and no command-log entries; verify tests with a fake executor and fake clock for each behaviour
+- [x] 2.3 Implement age formatting and the caution threshold used only when the upstream answer is unknown; verify boundary tests at just under and over 60 days
+- [x] 2.4 Add explainers for each status and for the images view in `internal/explain` (newer available, built locally, pulled-not-recreated, unknown, current, environment warning), each with the exact fix command; verify the existing coverage test is extended and fails if a status has no entry
 
 ## 3. Images view
 

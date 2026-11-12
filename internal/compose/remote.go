@@ -60,21 +60,52 @@ type manifest struct {
 	} `json:"manifests"`
 }
 
-// CheckUpstream compares a pulled image with the registry using
+// Manifest is a registry's answer for one reference, kept so that one request
+// can serve every service using that reference.
+type Manifest struct {
+	Data   []byte // raw JSON from buildx; empty when Reason is set
+	Reason Reason // why there is no data
+}
+
+// FetchManifest asks the registry for ref's manifest with
 // `docker buildx imagetools inspect`. It reads only: nothing is pulled, tagged
-// or removed. Any failure is reported as unknown with a reason, never an error.
-func CheckUpstream(ctx context.Context, ex runner.Executor, si ServiceImage) UpstreamResult {
-	if si.Ref == "" || si.Built {
-		return UpstreamResult{Reason: ReasonNoDigest}
-	}
-	if len(si.Digests) == 0 {
-		return UpstreamResult{Reason: ReasonNoDigest}
-	}
-	res := ex.Run(ctx, "buildx", "imagetools", "inspect", si.Ref, "--format", "{{json .Manifest}}")
+// or removed. A failure is returned as a reason, never an error.
+func FetchManifest(ctx context.Context, ex runner.Executor, ref string) Manifest {
+	res := ex.Run(ctx, "buildx", "imagetools", "inspect", ref, "--format", "{{json .Manifest}}")
 	if !res.OK() {
-		return UpstreamResult{Reason: classify(ctx, res)}
+		return Manifest{Reason: classify(ctx, res)}
 	}
-	return compareManifest([]byte(res.Stdout), si)
+	return Manifest{Data: []byte(res.Stdout)}
+}
+
+// Comparable reports whether an image can be compared with a registry at all.
+// Built images and images with no recorded digest cannot, and must not cause a
+// registry request.
+func Comparable(si ServiceImage) bool {
+	return si.Ref != "" && !si.Built && len(si.Digests) > 0
+}
+
+// Compare decides current vs newer for si from a fetched manifest.
+func Compare(m Manifest, si ServiceImage) UpstreamResult {
+	if !Comparable(si) {
+		return UpstreamResult{Reason: ReasonNoDigest}
+	}
+	if m.Reason != ReasonNone || len(m.Data) == 0 {
+		r := m.Reason
+		if r == ReasonNone {
+			r = ReasonOther
+		}
+		return UpstreamResult{Reason: r}
+	}
+	return compareManifest(m.Data, si)
+}
+
+// CheckUpstream fetches and compares in one step, with no caching.
+func CheckUpstream(ctx context.Context, ex runner.Executor, si ServiceImage) UpstreamResult {
+	if !Comparable(si) {
+		return UpstreamResult{Reason: ReasonNoDigest}
+	}
+	return Compare(FetchManifest(ctx, ex, si.Ref), si)
 }
 
 // compareManifest decides current vs newer from a registry manifest.

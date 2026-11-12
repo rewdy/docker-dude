@@ -1,7 +1,10 @@
 // Package explain holds plain-English explanations shown by the `?` overlay.
 package explain
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // Entry is one explanation: a title and a short body.
 type Entry struct {
@@ -30,6 +33,17 @@ const (
 	PaneContainers = "pane:containers"
 	PaneLog        = "pane:log"
 
+	PaneImages = "pane:images"
+
+	StatusCurrent   = "status:current"
+	StatusNewer     = "status:newer"
+	StatusBuilt     = "status:built"
+	StatusRecreate  = "status:recreate"
+	StatusUnknown   = "status:unknown"
+	StatusNotOnDisk = "status:not-on-disk"
+
+	EnvUnset = "env:unset"
+
 	HealthUnhealthy = "health:unhealthy"
 	HealthStarting  = "health:starting"
 	ContainerRun    = "container:run"
@@ -42,7 +56,10 @@ var ActionKeys = []string{ActionRestart, ActionPause, ActionUnpause, ActionDown,
 var StateKeys = []string{StateRunning, StatePaused, StateExited, StateRestart, StateCreated, StateDead, StateUnknown}
 
 // PaneKeys lists every pane key.
-var PaneKeys = []string{PaneStacks, PaneContainers, PaneLog}
+var PaneKeys = []string{PaneStacks, PaneContainers, PaneLog, PaneImages}
+
+// StatusKeys lists every image freshness status key.
+var StatusKeys = []string{StatusCurrent, StatusNewer, StatusBuilt, StatusRecreate, StatusUnknown, StatusNotOnDisk}
 
 var entries = map[string]Entry{
 	ActionRestart:    {"Restart", "Stops and starts the container again, keeping its data and settings. It does not re-pull the image or rebuild, so it will not pick up a newer image or changed Dockerfile."},
@@ -63,6 +80,17 @@ var entries = map[string]Entry{
 	PaneStacks:     {"Stacks", "A stack is one docker compose project: a group of containers started together from a compose file. Pick one to see its containers."},
 	PaneContainers: {"Containers", "The services in the selected stack. Each row is one container, with the image it runs, its state and the ports it publishes on your machine (host>container)."},
 	PaneLog:        {"Command log", "Every Docker command this tool runs for you, exactly as you could type it in a terminal. Copy any of them to learn the CLI."},
+
+	PaneImages: {"Images", "The image each service of this stack runs, how old it is, and whether a newer one exists upstream. Docker keeps whatever image it already has for a tag, so an old image stays until something fetches a fresh one."},
+
+	StatusCurrent:   {"Current", "The registry's copy of this tag is the one you have. Nothing to do."},
+	StatusNewer:     {"Newer available", "The registry now has a different image under this tag, but Compose does not re-pull a tag that already exists locally, so you keep running the old one. Fetch it and recreate the container:\n\n  {compose} pull {service}\n  {compose} up -d --no-deps {service}\n\nRestarting is not enough: a restart reuses the old image."},
+	StatusBuilt:     {"Built locally", "This service is built from a Dockerfile, so there is no registry copy to compare. A plain build reuses cached layers, including the base image, which can be months old. To re-fetch the base image:\n\n  {compose} build --pull {service}\n  {compose} up -d --no-deps {service}\n\nAdd --no-cache to rebuild every layer."},
+	StatusRecreate:  {"Pulled, not recreated", "A newer image is already on your machine, but this container was started from the previous one. Restarting does not switch images; recreating does:\n\n  {compose} up -d --no-deps {service}"},
+	StatusUnknown:   {"Unknown", "The registry could not be checked ({reason}), so the age is the only indicator. A very old image is worth refreshing; a recent one probably is not stale."},
+	StatusNotOnDisk: {"Not on disk", "This image has not been pulled or built on this machine yet. Starting the stack fetches it:\n\n  {compose} up -d {service}"},
+
+	EnvUnset: {"Variable not set", "The compose files use {vars}, which is not set where docker-dude was started, so image names come out blank (like /nginx:alpine). Pulling, building and recreating are turned off until it is set. Quit, set it in your shell or .env, and start docker-dude again."},
 
 	HealthUnhealthy: {"Unhealthy", "The container is running but its health check is failing, so the app inside is probably broken even though the process is alive."},
 	HealthStarting:  {"Health: starting", "The container is running and Docker is still waiting for its first passing health check."},
@@ -134,4 +162,28 @@ func summarize(s string) string {
 	default:
 		return genericFailure
 	}
+}
+
+var placeholderRE = regexp.MustCompile(`\{[a-z]+\}`)
+
+// Placeholders lists the {name} markers an entry may contain; Render fills them.
+var Placeholders = []string{"compose", "service", "reason", "vars"}
+
+// Render returns the entry for key with {placeholders} replaced from vars. A
+// placeholder with no value is replaced by "?", so a raw "{service}" never
+// reaches the screen.
+func Render(key string, vars map[string]string) (Entry, bool) {
+	e, ok := entries[key]
+	if !ok {
+		return Entry{}, false
+	}
+	fill := func(s string) string {
+		return placeholderRE.ReplaceAllStringFunc(s, func(m string) string {
+			if v, ok := vars[strings.Trim(m, "{}")]; ok && v != "" {
+				return v
+			}
+			return "?"
+		})
+	}
+	return Entry{Title: fill(e.Title), Body: fill(e.Body)}, true
 }

@@ -10,7 +10,8 @@ func TestEveryKeyHasAnExplainer(t *testing.T) {
 	all = append(all, ActionKeys...)
 	all = append(all, StateKeys...)
 	all = append(all, PaneKeys...)
-	all = append(all, HealthUnhealthy, HealthStarting, ContainerRun)
+	all = append(all, StatusKeys...)
+	all = append(all, EnvUnset, HealthUnhealthy, HealthStarting, ContainerRun)
 
 	for _, k := range all {
 		e, ok := For(k)
@@ -29,7 +30,10 @@ func TestNoOrphanEntries(t *testing.T) {
 	for _, k := range append(append(ActionKeys, StateKeys...), PaneKeys...) {
 		known[k] = true
 	}
-	for _, k := range []string{HealthUnhealthy, HealthStarting, ContainerRun} {
+	for _, k := range StatusKeys {
+		known[k] = true
+	}
+	for _, k := range []string{EnvUnset, HealthUnhealthy, HealthStarting, ContainerRun} {
 		known[k] = true
 	}
 	for k := range entries {
@@ -93,5 +97,71 @@ func TestFailureSummaries(t *testing.T) {
 		if got := Failure(c.in); !strings.Contains(got, c.want) {
 			t.Errorf("Failure(%q)=%q want substring %q", c.in, got, c.want)
 		}
+	}
+}
+
+func TestRenderFillsPlaceholdersAndNeverLeaksBraces(t *testing.T) {
+	vars := map[string]string{"compose": "docker compose -p p -f /w/c.yml --project-directory /w", "service": "web", "reason": "registry unreachable", "vars": "DD_REG"}
+	for k := range entries {
+		e, ok := Render(k, vars)
+		if !ok {
+			t.Fatalf("%s: not found", k)
+		}
+		if strings.ContainsAny(e.Title+e.Body, "{}") {
+			t.Errorf("%s: unfilled placeholder: %q", k, e.Body)
+		}
+	}
+	// Missing values become "?", never a raw marker.
+	e, _ := Render(StatusNewer, nil)
+	if strings.Contains(e.Body, "{") || !strings.Contains(e.Body, "?") {
+		t.Errorf("missing values must read as ?: %q", e.Body)
+	}
+	if _, ok := Render("nope", vars); ok {
+		t.Error("unknown key")
+	}
+}
+
+func TestEntriesUseOnlyDocumentedPlaceholders(t *testing.T) {
+	ok := map[string]bool{}
+	for _, p := range Placeholders {
+		ok["{"+p+"}"] = true
+	}
+	for k, e := range entries {
+		for _, m := range placeholderRE.FindAllString(e.Title+e.Body, -1) {
+			if !ok[m] {
+				t.Errorf("%s uses undocumented placeholder %s", k, m)
+			}
+		}
+	}
+}
+
+// The spec requires specific content in each stale-reason explainer.
+func TestStaleReasonExplainersSayWhatTheSpecRequires(t *testing.T) {
+	vars := map[string]string{"compose": "docker compose -p p", "service": "web", "reason": "r", "vars": "V"}
+	get := func(k string) string { e, _ := Render(k, vars); return e.Body }
+
+	newer := get(StatusNewer)
+	for _, w := range []string{"does not re-pull a tag that already exists locally", "docker compose -p p pull web", "up -d --no-deps web", "restart"} {
+		if !strings.Contains(newer, w) {
+			t.Errorf("newer: missing %q", w)
+		}
+	}
+	built := get(StatusBuilt)
+	for _, w := range []string{"cached layers", "build --pull web", "--no-cache"} {
+		if !strings.Contains(built, w) {
+			t.Errorf("built: missing %q", w)
+		}
+	}
+	rec := get(StatusRecreate)
+	if !strings.Contains(rec, "Restarting does not switch images") || !strings.Contains(rec, "up -d --no-deps web") {
+		t.Errorf("recreate: %q", rec)
+	}
+	unk := get(StatusUnknown)
+	if !strings.Contains(unk, "could not be checked") || !strings.Contains(unk, "age is the only indicator") {
+		t.Errorf("unknown: %q", unk)
+	}
+	env := get(EnvUnset)
+	if !strings.Contains(env, "V") || !strings.Contains(env, "turned off") {
+		t.Errorf("env: %q", env)
 	}
 }
