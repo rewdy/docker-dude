@@ -83,11 +83,27 @@ func (t *containersTable) move(delta int) {
 // among flex columns.
 func layout(width int, rows []compose.Container) (cols []column, widths []int) {
 	const gap = 2
+	const fixedCap = 20 // a runaway state string must not evict other columns
+
+	// Fixed columns (state, id) are never truncated: their minimum is their
+	// content width, so a column that would not fit is dropped instead of cut
+	// ("runnin..." hides the [run] marker).
+	minW := func(c column) int {
+		if c.flex {
+			return c.min
+		}
+		n := max(c.min, lipgloss.Width(c.title))
+		for _, r := range rows {
+			n = max(n, lipgloss.Width(c.text(r)))
+		}
+		return min(n, max(fixedCap, c.min))
+	}
+
 	cols = append(cols, columns...)
 	for len(cols) > 1 {
 		need := gap * (len(cols) - 1)
 		for _, c := range cols {
-			need += c.min
+			need += minW(c)
 		}
 		if need <= width {
 			break
@@ -98,29 +114,14 @@ func layout(width int, rows []compose.Container) (cols []column, widths []int) {
 	used := gap * (len(cols) - 1)
 	flexN := 0
 	for i, c := range cols {
-		widths[i] = c.min
-		used += c.min
+		widths[i] = minW(c)
+		used += widths[i]
 		if c.flex {
 			flexN++
 		}
 	}
-	extra := max(width-used, 0)
-
-	// Grow fixed columns toward their content width.
-	for i, c := range cols {
-		if c.flex || extra == 0 {
-			continue
-		}
-		natural := lipgloss.Width(c.title)
-		for _, r := range rows {
-			natural = max(natural, lipgloss.Width(c.text(r)))
-		}
-		grow := min(max(natural-widths[i], 0), extra)
-		widths[i] += grow
-		extra -= grow
-	}
-	// Share what is left among flex columns.
-	if flexN > 0 {
+	// Spare width is shared among the flex columns.
+	if extra := max(width-used, 0); flexN > 0 {
 		for i, c := range cols {
 			if c.flex {
 				widths[i] += extra / flexN

@@ -44,6 +44,6 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Compose the full screen layout (banner, panes, log, hint bar) and handle resize; verify golden-output tests at 80x24 and 120x40
-- [ ] 7.2 Run end-to-end against a throwaway compose stack (up, browse, restart, pause, down preview, shell, down) and verify every spec scenario by hand
-- [ ] 7.3 Write `README.md` (install, usage, keymap, requirements); verify the documented build and run commands work as written
+- [x] 7.1 Compose the full screen layout (banner, panes, log, hint bar) and handle resize; verify golden-output tests at 80x24 and 120x40
+- [x] 7.2 Run end-to-end against a throwaway compose stack (up, browse, restart, pause, down preview, shell, down) and verify every spec scenario by hand
+- [x] 7.3 Write `README.md` (install, usage, keymap, requirements); verify the documented build and run commands work as written

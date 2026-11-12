@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 
+	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
 	"docker-dude/internal/theme"
@@ -11,26 +12,45 @@ import (
 // hint is one key and what it does in the current context.
 type hint struct{ key, label string }
 
+// pinned hints survive truncation, so help and quit stay visible on narrow
+// terminals; other hints are dropped from the end first.
+func pinned(h hint) bool { return h.key == "?" || h.key == "q" }
+
+func hintWidth(hs []hint) int {
+	n := 0
+	for i, h := range hs {
+		n += lipgloss.Width(h.key) + 1 + lipgloss.Width(h.label)
+		if i > 0 {
+			n += 2
+		}
+	}
+	return n
+}
+
 // hintBar renders hints on one line, dropping whatever does not fit.
 func hintBar(hints []hint, width int) string {
-	var b strings.Builder
-	used := 0
-	for i, h := range hints {
-		cell := theme.Fg(theme.Blue).Bold(true).Render(h.key) + " " + theme.Fg(theme.Dim).Render(h.label)
-		w := len(h.key) + 1 + len(h.label)
-		if i > 0 {
-			w += 2
+	var rest, keep []hint
+	for _, h := range hints {
+		if pinned(h) {
+			keep = append(keep, h)
+		} else {
+			rest = append(rest, h)
 		}
-		if used+w > width {
-			break
-		}
-		if i > 0 {
-			b.WriteString("  ")
-		}
-		b.WriteString(cell)
-		used += w
 	}
-	return ansi.Truncate(b.String(), width, "")
+	out := append(append([]hint{}, rest...), keep...)
+	for len(rest) > 0 && hintWidth(out) > width {
+		rest = rest[:len(rest)-1]
+		out = append(append([]hint{}, rest...), keep...)
+	}
+	for len(out) > 0 && hintWidth(out) > width { // tiny terminal: even the pinned ones do not fit
+		out = out[:len(out)-1]
+	}
+
+	cells := make([]string, len(out))
+	for i, h := range out {
+		cells[i] = theme.Fg(theme.Blue).Bold(true).Render(h.key) + " " + theme.Fg(theme.Dim).Render(h.label)
+	}
+	return ansi.Truncate(strings.Join(cells, "  "), width, "")
 }
 
 // hints returns the keys valid right now. An open modal owns the whole bar.

@@ -250,9 +250,20 @@ func TestHintBarDropsWhatDoesNotFit(t *testing.T) {
 			t.Errorf("width %d: bar is %d wide: %q", w, lipgloss.Width(out), out)
 		}
 	}
-	// Important keys come first, so a narrow bar keeps the leading hints.
-	if !strings.Contains(hintBar(hs, 30), "select stack") {
-		t.Errorf("leading hint dropped: %q", hintBar(hs, 30))
+	// Help and quit are pinned: they survive however narrow the bar gets.
+	for _, w := range []int{80, 30, 20, 17} {
+		out := hintBar(hs, w)
+		if !strings.Contains(out, "? explain") || !strings.Contains(out, "q quit") {
+			t.Errorf("width %d: help/quit dropped: %q", w, out)
+		}
+	}
+	// Other hints go from the end first, keeping the leading ones.
+	if got := hintBar(hs, 40); !strings.Contains(got, "select stack") || strings.Contains(got, "containers") {
+		t.Errorf("expected leading hint kept and trailing dropped at 40: %q", got)
+	}
+	// "↑↓" is two columns wide, not six bytes.
+	if got := hintBar([]hint{{"↑↓", "move"}}, 7); !strings.Contains(got, "move") {
+		t.Errorf("multibyte key mis-measured: %q", got)
 	}
 	if hintBar(nil, 40) != "" {
 		t.Error("no hints should render nothing")
