@@ -136,3 +136,11 @@ func ParsePreview(out string) Preview {
 	}
 	return p
 }
+
+// ShellCheck verifies the container has bash or sh before the terminal is
+// handed over, so "no shell" is reported cleanly instead of being guessed from
+// an exit code (a shell exits 127 whenever its last command was not found).
+func ShellCheck(ctx context.Context, ex runner.Executor, t Target) runner.Result {
+	return ex.Run(ctx, "compose", "-p", t.Stack, "exec", "-T", t.Service,
+		"sh", "-c", "command -v bash >/dev/null 2>&1 || command -v sh >/dev/null 2>&1")
+}

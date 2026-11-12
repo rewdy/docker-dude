@@ -36,11 +36,11 @@
 
 ## 6. Actions and confirmations (stack-actions spec)
 
-- [ ] 6.1 Wire restart and pause/unpause for stack and container selection, running async with an in-progress indicator; verify model tests that the UI stays responsive and results reach the log
-- [ ] 6.2 Implement the down flow: dry-run preview modal, single-key confirm, cancel; verify model tests for confirm, cancel and "volumes kept" text
-- [ ] 6.3 Implement the typed-name confirmation for volume/image deletion, in red style; verify tests for exact match, wrong name and cancel
-- [ ] 6.4 Implement shell via Bubble Tea exec hand-off, with a clear message for non-running or shell-less containers; verify model tests for the error paths and a manual run that returns to the same selection after exit
-- [ ] 6.5 Show failed actions with error output and plain-English summary; verify a test with a fake non-zero exit
+- [x] 6.1 Wire restart and pause/unpause for stack and container selection, running async with an in-progress indicator; verify model tests that the UI stays responsive and results reach the log
+- [x] 6.2 Implement the down flow: dry-run preview modal, single-key confirm, cancel; verify model tests for confirm, cancel and "volumes kept" text
+- [x] 6.3 Implement the typed-name confirmation for volume/image deletion, in red style; verify tests for exact match, wrong name and cancel
+- [x] 6.4 Implement shell via Bubble Tea exec hand-off, with a clear message for non-running or shell-less containers; verify model tests for the error paths and a manual run that returns to the same selection after exit
+- [x] 6.5 Show failed actions with error output and plain-English summary; verify a test with a fake non-zero exit
 
 ## 7. Integration
 

@@ -101,3 +101,12 @@ func TestDownPreviewSetsWithVolumes(t *testing.T) {
 		t.Fatalf("p=%+v res=%+v", p, res)
 	}
 }
+
+func TestShellCheckArgv(t *testing.T) {
+	f := &runner.Fake{}
+	ShellCheck(context.Background(), f, Target{Stack: "p", Service: "web"})
+	want := []string{"compose", "-p", "p", "exec", "-T", "web", "sh", "-c", "command -v bash >/dev/null 2>&1 || command -v sh >/dev/null 2>&1"}
+	if len(f.Calls) != 1 || !reflect.DeepEqual(f.Calls[0], want) {
+		t.Fatalf("calls=%v", f.Calls)
+	}
+}

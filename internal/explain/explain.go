@@ -1,6 +1,8 @@
 // Package explain holds plain-English explanations shown by the `?` overlay.
 package explain
 
+import "strings"
+
 // Entry is one explanation: a title and a short body.
 type Entry struct {
 	Title string
@@ -90,5 +92,46 @@ func ForState(state string) string {
 		return StateDead
 	default:
 		return StateUnknown
+	}
+}
+
+// Failure turns a failed command's stderr into a one-sentence plain-English
+// summary. The raw output is always shown alongside it, so an unrecognised
+// error still gets an honest, generic summary rather than a guess.
+func Failure(stderr string) string {
+	text, _ := Summarize(stderr)
+	return text
+}
+
+// Summarize is Failure plus whether the error was recognised, so callers can
+// substitute their own wording for an unrecognised one.
+func Summarize(stderr string) (text string, known bool) {
+	text = summarize(strings.ToLower(stderr))
+	return text, text != genericFailure
+}
+
+const genericFailure = "Docker reported an error. The exact output is below."
+
+func summarize(s string) string {
+	switch {
+	case strings.Contains(s, "cannot connect to the docker daemon"),
+		strings.Contains(s, "is the docker daemon running"):
+		return "Docker isn't running. Start Docker Desktop and try again."
+	case strings.Contains(s, "no such service"), strings.Contains(s, "no service selected"):
+		return "That service isn't defined in this stack's compose files."
+	case strings.Contains(s, "no such container"):
+		return "That container no longer exists. It may have been removed; the list will refresh."
+	case strings.Contains(s, "port is already allocated"), strings.Contains(s, "address already in use"):
+		return "Another program or container is already using that port."
+	case strings.Contains(s, "is not running"), strings.Contains(s, "is paused"):
+		return "The container isn't running. Start the stack first, or unpause it."
+	case strings.Contains(s, "permission denied"):
+		return "Docker refused permission. Check that your user can run docker."
+	case strings.Contains(s, "no configuration file provided"), strings.Contains(s, "no such file or directory"):
+		return "Docker couldn't find the compose file. It may have moved or been deleted."
+	case strings.Contains(s, "executable file not found"), strings.Contains(s, "oci runtime exec failed"):
+		return "That program doesn't exist inside the container."
+	default:
+		return genericFailure
 	}
 }

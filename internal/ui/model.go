@@ -8,6 +8,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 
 	"docker-dude/internal/compose"
 	"docker-dude/internal/explain"
@@ -104,6 +105,11 @@ type Model struct {
 
 	log   []LogEntry
 	modal modal // open overlay (explainer, confirmation); owns the keyboard while set
+
+	act       Actions // nil disables action keys
+	busy      int     // commands in flight; the UI stays responsive while > 0
+	busyLabel string
+	notice    notice // one-line message above the hint bar
 }
 
 // New builds the root model.
@@ -113,7 +119,8 @@ func New(be Backend, clk Clock, g theme.Glyphs) Model {
 
 // Default builds the model wired to the real docker CLI.
 func Default() Model {
-	return New(ComposeBackend{Ex: runner.Docker{}}, RealClock{}, theme.DetectGlyphs())
+	ex := runner.Docker{}
+	return New(ComposeBackend{Ex: ex}, RealClock{}, theme.DetectGlyphs()).WithActions(ComposeActions{Ex: ex})
 }
 
 // Init runs the first preflight and schedules the refresh loop.
@@ -178,12 +185,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.endPoll()
 
 	case ActionDoneMsg:
-		m.log = append(m.log, entryFrom(msg.Result, m.clk.Now()))
-		if m.polling {
-			m.refreshAgain = true
-			return m, nil
-		}
-		return m, m.startPoll()
+		m.busy = max(0, m.busy-1)
+		return m.record(msg.Result)
+
+	case startedMsg:
+		return m.onStarted(msg)
+
+	case previewMsg:
+		return m.onPreview(msg)
+
+	case shellCheckMsg:
+		return m.onShellCheck(msg)
+
+	case shellExitMsg:
+		return m.onShellExit(msg)
 	}
 	return m, nil
 }
@@ -211,6 +226,16 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "?":
 		m.modal = newExplainer(m.explainKeys()...)
 		return m, nil
+	case "r":
+		return m.restartKey()
+	case "p":
+		return m.pauseKey()
+	case "d":
+		return m.downKey(false)
+	case "D":
+		return m.downKey(true)
+	case "s":
+		return m.shellKey()
 	case "tab":
 		if m.focus == paneStacks {
 			m.focus = paneContainers
@@ -326,8 +351,8 @@ func (m Model) View() string {
 
 	leftW := min(max(m.width/4, 22), 34)
 	rightW := max(m.width-leftW-1, 10)
-	// banner + gap + pane title + body + log title + log + hint bar
-	bodyH := max(m.height-bannerH-1-1-1-logHeight-1, 3)
+	// banner + gap + pane title + body + log title + log + status + hint bar
+	bodyH := max(m.height-bannerH-1-1-1-logHeight-1-1, 3)
 
 	selName := m.stacks.selectedName()
 	rightTitle := "CONTAINERS"
@@ -352,8 +377,26 @@ func (m Model) View() string {
 		body,
 		titleBar("LOG", m.width, m.glyphs, false),
 		logView(m.log, m.width, logHeight, m.glyphs),
+		m.statusLine(),
 		hintBar(m.hints(), m.width),
 	}, "\n")
+}
+
+// statusLine shows what is running, or the latest notice: amber for guidance,
+// red for a failed action. It is always one row so the layout never jumps.
+func (m Model) statusLine() string {
+	text, isErr, busy := m.statusText()
+	if text == "" {
+		return ""
+	}
+	color := theme.Amber
+	switch {
+	case busy:
+		color = theme.Cyan
+	case isErr:
+		color = theme.Red
+	}
+	return theme.Fg(color).Render(ansi.Truncate(text, m.width, "…"))
 }
 
 // overlay replaces the top rows of base with the modal's rows. The modal is

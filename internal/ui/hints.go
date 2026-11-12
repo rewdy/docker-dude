@@ -42,7 +42,7 @@ func (m Model) hints() []hint {
 		return []hint{{"r", "retry"}, {"q", "quit"}}
 	}
 	if m.focus == paneStacks {
-		return []hint{{"↑↓", "select stack"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
+		return []hint{{"↑↓", "select stack"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
 	}
-	return []hint{{"↑↓", "select container"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
+	return []hint{{"↑↓", "select container"}, {"r", "restart"}, {"p", "pause"}, {"s", "shell"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
 }

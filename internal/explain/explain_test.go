@@ -74,3 +74,24 @@ func TestRestartExplainerMentionsNoRepull(t *testing.T) {
 		t.Errorf("restart explainer should set expectations about images: %q", e.Body)
 	}
 }
+
+func TestFailureSummaries(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"Cannot connect to the Docker daemon at unix:///x.sock", "isn't running"},
+		{"no such service: nope", "isn't defined"},
+		{"Error: No such container: abc", "no longer exists"},
+		{"Bind for 0.0.0.0:80 failed: port is already allocated", "using that port"},
+		{"listen tcp :80: bind: address already in use", "using that port"},
+		{"service \"web\" is not running", "isn't running"},
+		{"permission denied while trying to connect", "refused permission"},
+		{"no configuration file provided: not found", "compose file"},
+		{"OCI runtime exec failed: exec failed: unable to start container process: exec: \"zsh\": executable file not found", "doesn't exist inside"},
+		{"something totally new", "exact output is below"},
+		{"", "exact output is below"},
+	}
+	for _, c := range cases {
+		if got := Failure(c.in); !strings.Contains(got, c.want) {
+			t.Errorf("Failure(%q)=%q want substring %q", c.in, got, c.want)
+		}
+	}
+}
