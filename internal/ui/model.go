@@ -341,8 +341,12 @@ func (m Model) explainKeys() []string {
 // Fixed chrome around the body: blank line after the banner, log title, hint bar.
 const logHeight = 4
 
-// View renders the screen.
+// View renders the screen on the theme background.
 func (m Model) View() string {
+	return theme.Paint(m.render(), m.width, m.height)
+}
+
+func (m Model) render() string {
 	if m.preflight != nil {
 		return m.errorScreen()
 	}

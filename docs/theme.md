@@ -18,6 +18,12 @@ Source: `internal/theme`. Blue and green carry the brand; amber and red appear o
 
 Green means running or success, amber caution, red destructive or error.
 
+## Background
+
+Every screen is painted edge to edge on `base` (`#0B1F33`), so the app reads the same whatever the user's terminal theme is (`theme.Paint`). Each line is padded to the terminal width and the screen to its height, and the background is re-applied after every style reset so no segment falls back to the terminal's own colour. With colour off (`NO_COLOR`, non-TTY) nothing is painted.
+
+All text colours are tested for contrast on `base`: at least 4.5:1 for text, 3:1 for the `dim` texture and hint colour, and 4.5:1 for `mint` on `surface` (the selected row).
+
 ## Gradient
 
 Blue -> cyan -> green, left to right, one colour per character (`theme.Gradient`). Spaces stay uncoloured.
