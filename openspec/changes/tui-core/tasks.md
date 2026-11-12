@@ -2,23 +2,23 @@
 
 ## 1. Project setup
 
-- [ ] 1.1 Init Go module (Go 1.24) with Bubble Tea, Lip Gloss and Bubbles; verify `go build ./...` succeeds and a stub `main` launches and quits on `q`
-- [ ] 1.2 Add `.gitignore` (via ve-gitignore), `Makefile` with `build`, `test`, `lint`; verify `make build test` passes
+- [x] 1.1 Init Go module (Go 1.24) with Bubble Tea, Lip Gloss and Bubbles; verify `go build ./...` succeeds and a stub `main` launches and quits on `q`
+- [x] 1.2 Add `.gitignore` (via ve-gitignore), `Makefile` with `build`, `test`, `lint`; verify `make build test` passes
 
 ## 2. Docker/compose adapter
 
-- [ ] 2.1 Implement a command runner that executes `docker`/`docker compose`, captures stdout/stderr/exit code/duration, and exposes the exact command line; verify with unit tests using a fake executor
-- [ ] 2.2 Implement preflight checks (docker CLI present, daemon reachable, compose version supported) returning plain-English errors; verify unit tests cover each failure and a manual run with Docker stopped shows the message
-- [ ] 2.3 Parse `docker compose ls --format json` into stacks; verify against fixture JSON, including zero stacks
-- [ ] 2.4 Parse `docker compose -p <name> ps -a --format json` into containers (service, name, id, image, state, ports, built vs pulled); verify against fixtures including a `run` container and a built service
-- [ ] 2.5 Implement actions: restart, pause/unpause, down (with `--dry-run` preview parsing), down with volumes, and exec; verify unit tests assert the exact argv for each
+- [x] 2.1 Implement a command runner that executes `docker`/`docker compose`, captures stdout/stderr/exit code/duration, and exposes the exact command line; verify with unit tests using a fake executor
+- [x] 2.2 Implement preflight checks (docker CLI present, daemon reachable, compose version supported) returning plain-English errors; verify unit tests cover each failure and a manual run with Docker stopped shows the message
+- [x] 2.3 Parse `docker compose ls --format json` into stacks; verify against fixture JSON, including zero stacks
+- [x] 2.4 Parse `docker compose -p <name> ps -a --format json` into containers (service, name, id, image, state, ports, built vs pulled); verify against fixtures including a `run` container and a built service
+- [x] 2.5 Implement actions: restart, pause/unpause, down (with `--dry-run` preview parsing), down with volumes, and exec; verify unit tests assert the exact argv for each
 
 ## 3. Theme and chrome
 
-- [ ] 3.1 Define palette (blue/cyan/green/mint/dim/amber/red) and blue-to-green gradient helper with 256/16-colour fallback; verify unit tests for gradient endpoints and fallback mapping
-- [ ] 3.2 Render the banner with gradient, slant fill, and one-line collapse below the minimum width; verify golden-output tests at wide and narrow widths
-- [ ] 3.3 Implement texture helpers (slant, dots, check) with ASCII fallback; verify golden-output tests for both glyph sets
-- [ ] 3.4 Document the theme (palette, textures, fallbacks) in `docs/theme.md`; verify the file matches the implemented values
+- [x] 3.1 Define palette (blue/cyan/green/mint/dim/amber/red) and blue-to-green gradient helper with 256/16-colour fallback; verify unit tests for gradient endpoints and fallback mapping
+- [x] 3.2 Render the banner with gradient, slant fill, and one-line collapse below the minimum width; verify golden-output tests at wide and narrow widths
+- [x] 3.3 Implement texture helpers (slant, dots, check) with ASCII fallback; verify golden-output tests for both glyph sets
+- [x] 3.4 Document the theme (palette, textures, fallbacks) in `docs/theme.md`; verify the file matches the implemented values
 
 ## 4. Stack browser (stack-browser spec)
 

@@ -1,0 +1,1 @@
+{"name":"vylor-chat-api","services":{"commercial-chat-api":{"build":{"context":"/w","dockerfile":"Dockerfile"},"image":"commercial-chat-api"},"nginx":{"image":"nginx:alpine"},"redis":{"image":"valkey:8-alpine"},"swagger-ui":{"image":"swaggerapi/swagger-ui"}}}

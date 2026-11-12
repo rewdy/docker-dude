@@ -1,0 +1,14 @@
+ Container vylor-chat-api-redis-1 Stopping
+ Container vylor-chat-api-redis-1 Stopped
+ Container vylor-chat-api-redis-1 Removing
+ Container vylor-chat-api-redis-1 Removed
+ Container vylor-chat-api-nginx-1 Stopping
+ Container vylor-chat-api-nginx-1 Stopped
+ Container vylor-chat-api-nginx-1 Removing
+ Container vylor-chat-api-nginx-1 Removed
+ Container vylor-chat-api-swagger-ui-1 Stopping
+ Container vylor-chat-api-swagger-ui-1 Stopped
+ Container vylor-chat-api-swagger-ui-1 Removing
+ Container vylor-chat-api-swagger-ui-1 Removed
+ Network commercial-chat-api Removing
+ Network commercial-chat-api Resource is still in use
