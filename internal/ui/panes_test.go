@@ -50,9 +50,9 @@ func golden(t *testing.T, name, got string) {
 
 func sampleStacks() []compose.Stack {
 	return []compose.Stack{
-		{Name: "vylor-chat-api", Running: 4},
-		{Name: "other-stack", Running: 2},
-		{Name: "stopped-one", Running: 0},
+		{Name: "vylor-chat-api", Running: 4, ConfigFiles: []string{"/w/api/compose.yml"}},
+		{Name: "other-stack", Running: 2, ConfigFiles: []string{"/w/other/compose.yml"}},
+		{Name: "stopped-one", Running: 0, ConfigFiles: []string{"/w/stopped/compose.yml"}},
 	}
 }
 

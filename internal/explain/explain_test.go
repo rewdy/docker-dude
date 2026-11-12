@@ -11,6 +11,7 @@ func TestEveryKeyHasAnExplainer(t *testing.T) {
 	all = append(all, StateKeys...)
 	all = append(all, PaneKeys...)
 	all = append(all, StatusKeys...)
+	all = append(all, WizardKeys...)
 	all = append(all, EnvUnset, HealthUnhealthy, HealthStarting, ContainerRun)
 
 	for _, k := range all {
@@ -31,6 +32,9 @@ func TestNoOrphanEntries(t *testing.T) {
 		known[k] = true
 	}
 	for _, k := range StatusKeys {
+		known[k] = true
+	}
+	for _, k := range WizardKeys {
 		known[k] = true
 	}
 	for _, k := range []string{EnvUnset, HealthUnhealthy, HealthStarting, ContainerRun} {
@@ -163,5 +167,32 @@ func TestStaleReasonExplainersSayWhatTheSpecRequires(t *testing.T) {
 	env := get(EnvUnset)
 	if !strings.Contains(env, "V") || !strings.Contains(env, "turned off") {
 		t.Errorf("env: %q", env)
+	}
+}
+
+// The wizard cards must carry the warnings the spec requires.
+func TestWizardExplainersWarnAboutScopeAndData(t *testing.T) {
+	cache, _ := For(WizardCache)
+	for _, w := range []string{"EVERY project", "shared", "slower"} {
+		if !strings.Contains(cache.Body, w) {
+			t.Errorf("build cache card missing %q: %s", w, cache.Body)
+		}
+	}
+	vol, _ := For(WizardVolumes)
+	if !strings.Contains(vol.Body, "cannot be undone") || !strings.Contains(vol.Body, "data") {
+		t.Errorf("volumes card: %s", vol.Body)
+	}
+	img, _ := For(WizardImages)
+	if !strings.Contains(img.Body, "another project") || !strings.Contains(img.Body, "kept") {
+		t.Errorf("images card must say shared images are kept: %s", img.Body)
+	}
+	order, _ := For(WizardOrder)
+	for _, w := range []string{"1.", "5.", "first failure", "left down"} {
+		if !strings.Contains(order.Body, w) {
+			t.Errorf("order card missing %q: %s", w, order.Body)
+		}
+	}
+	if o, _ := For(WizardOverview); !strings.Contains(o.Body, "stack name") {
+		t.Errorf("overview must mention the typed confirmation: %s", o.Body)
 	}
 }

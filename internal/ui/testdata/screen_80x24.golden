@@ -21,4 +21,4 @@ $ docker compose -p vylor-chat-api restart redis                         ok 1.2s
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 
-↑↓ select stack  i images  F make fresh  r restart  p pause  ? explain  q quit
+↑↓ select stack  i images  F make fresh  W fresh start  ? explain  q quit

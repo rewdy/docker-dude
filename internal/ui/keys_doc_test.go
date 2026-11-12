@@ -74,3 +74,26 @@ func TestReadmeMakeFreshCommandsMatchThePlan(t *testing.T) {
 		t.Error("README must explain --no-cache and --no-deps")
 	}
 }
+
+// The README wizard table must match what the wizard actually builds.
+func TestReadmeFreshStartCommandsMatchThePlan(t *testing.T) {
+	b, _ := os.ReadFile("../../README.md")
+	readme := string(b)
+	s := compose.Stack{Name: "STACK", ConfigFiles: []string{"FILE"}, ProjectDir: "DIR"}
+	imgs := []compose.ServiceImage{{Service: "SERVICE", Ref: "img:1", ImageID: "sha256:1", Size: 1}}
+	plan, _ := compose.FreshStart(s, imgs, compose.Wipe{Images: true, Volumes: true, BuildCache: true, Start: true}, nil)
+	cmds := strings.Join(plan.Commands(), "\n")
+	for _, c := range []string{"down -v", "docker image rm img:1", "docker builder prune -f", "up -d"} {
+		if !strings.Contains(cmds, c) {
+			t.Errorf("plan no longer emits %q; update the README table", c)
+		}
+	}
+	for _, doc := range []string{"`docker image rm`", "`down -v`", "`docker builder prune -f`", "`pull` / `build --pull`", "docker compose ... up -d"} {
+		if !strings.Contains(readme, doc) {
+			t.Errorf("README does not document %s", doc)
+		}
+	}
+	if strings.Contains(cmds, "--rmi") {
+		t.Error("--rmi untags images other projects use; the wizard must not emit it")
+	}
+}

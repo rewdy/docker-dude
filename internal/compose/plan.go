@@ -14,15 +14,16 @@ import (
 type StepKind int
 
 const (
-	StepPull  StepKind = iota // fetch a pulled service's image
-	StepBuild                 // rebuild a built service, re-fetching its base image
-	StepUp                    // recreate a container on the current image
-	StepPrune                 // clear the build cache
-	StepDown                  // remove containers (and optionally volumes and images)
+	StepPull    StepKind = iota // fetch a pulled service's image
+	StepBuild                   // rebuild a built service, re-fetching its base image
+	StepUp                      // recreate a container on the current image
+	StepPrune                   // clear the build cache
+	StepDown                    // remove containers (and optionally volumes)
+	StepRmImage                 // remove one image
 )
 
 func (k StepKind) String() string {
-	return [...]string{"pull", "build", "recreate", "clear build cache", "remove"}[k]
+	return [...]string{"pull", "build", "recreate", "clear build cache", "remove", "remove image"}[k]
 }
 
 // Step is one command in a plan.
@@ -44,7 +45,7 @@ func (s Step) CommandLine() string { return strings.Join(s.Parts(), " ") }
 
 // Label is short text for the progress line, e.g. "pulling web".
 func (s Step) Label() string {
-	verb := [...]string{"pulling", "building", "recreating", "clearing the build cache", "removing"}[s.Kind]
+	verb := [...]string{"pulling", "building", "recreating", "clearing the build cache", "removing", "removing image"}[s.Kind]
 	if s.Service == "" {
 		return verb
 	}

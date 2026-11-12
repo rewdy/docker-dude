@@ -1,0 +1,14 @@
+ Container dd-fx-old-1 Stopping 
+ Container dd-fx-old-1 Stopped 
+ Container dd-fx-old-1 Removing 
+ Container dd-fx-old-1 Removed 
+ Container dd-fx-web-1 Stopping 
+ Container dd-fx-web-1 Stopped 
+ Container dd-fx-web-1 Removing 
+ Container dd-fx-web-1 Removed 
+ Container dd-fx-api-1 Stopping 
+ Container dd-fx-api-1 Stopped 
+ Container dd-fx-api-1 Removing 
+ Container dd-fx-api-1 Removed 
+ Network dd-fx_default Removing 
+ Network dd-fx_default Resource is still in use 

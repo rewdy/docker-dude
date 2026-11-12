@@ -59,6 +59,8 @@ func (m Model) freshKey(whole bool) (Model, tea.Cmd) {
 		return m.warn("Select a stack first."), nil
 	case m.running.active:
 		return m.warn(busyPlanMsg), nil
+	case m.wipeRun.active:
+		return m.warn(busyWipeMsg), nil
 	}
 
 	var services []string

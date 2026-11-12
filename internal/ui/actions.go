@@ -158,6 +158,8 @@ func (m Model) guard(s selection, ok bool) string {
 		return "Select a stack first."
 	case m.running.active:
 		return busyPlanMsg
+	case m.wipeRun.active:
+		return busyWipeMsg
 	case s.container != nil && s.container.OneOff:
 		return oneOffMsg
 	}
@@ -207,6 +209,8 @@ func (m Model) downKey(withVolumes bool) (Model, tea.Cmd) {
 		return m.warn("Select a stack first."), nil
 	case m.running.active:
 		return m.warn(busyPlanMsg), nil
+	case m.wipeRun.active:
+		return m.warn(busyWipeMsg), nil
 	}
 	act := m.act
 	m.busy++
@@ -264,6 +268,8 @@ func (m Model) shellKey() (Model, tea.Cmd) {
 		return m.warn("Select a stack first."), nil
 	case m.running.active:
 		return m.warn(busyPlanMsg), nil
+	case m.wipeRun.active:
+		return m.warn(busyWipeMsg), nil
 	case s.container == nil:
 		return m.warn("Press tab and pick a container to open a shell in."), nil
 	case s.container.OneOff:

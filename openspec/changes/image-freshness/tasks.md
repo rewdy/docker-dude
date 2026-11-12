@@ -36,12 +36,12 @@
 
 ## 5. Fresh-start wizard
 
-- [ ] 5.1 Implement size gathering (images from `compose images`, volumes from `system df -v` by project label, build cache total) returning unknown on failure; verify against fixtures including a stack with no volumes and a failing `system df`
-- [ ] 5.2 Implement wizard plan construction (down with `-v` and `--rmi all` as ticked, `builder prune -f`, make-fresh plan, `up -d`) in the documented order, carrying the stack's files across the removal; verify argv tests for every option combination and that the start step reuses the captured files
-- [ ] 5.3 Build the wizard modal (checkboxes, live sizes, build-cache machine-wide warning, ordered preview with the removal dry-run, volumes option disabled when none exist); verify golden output and model tests for toggling, preview updates and the disabled option
-- [ ] 5.4 Implement the confirmation tiers (keypress for containers only, exact stack name otherwise) and the pre-flight that blocks every destructive step when start-again is ticked and the environment check fails; verify model tests for each tier, wrong name, and that a failing pre-flight removes nothing
-- [ ] 5.5 Execute the wizard plan stopping at the first failure, listing kept shared resources without treating them as failures, and reporting completed steps and that the stack is down when it fails midway or when start-again is unticked; verify model tests for success, midway failure, and kept images
-- [ ] 5.6 Add wizard explainers (each option, the build-cache scope, what the order means) and document the wizard in the README; verify the explainer coverage test and that the documented order matches the plan tests
+- [x] 5.1 Implement size gathering (images from `compose images`, volumes from `system df -v` by project label, build cache total) returning unknown on failure; verify against fixtures including a stack with no volumes and a failing `system df`
+- [x] 5.2 Implement wizard plan construction (down with `-v` and `--rmi all` as ticked, `builder prune -f`, make-fresh plan, `up -d`) in the documented order, carrying the stack's files across the removal; verify argv tests for every option combination and that the start step reuses the captured files
+- [x] 5.3 Build the wizard modal (checkboxes, live sizes, build-cache machine-wide warning, ordered preview with the removal dry-run, volumes option disabled when none exist); verify golden output and model tests for toggling, preview updates and the disabled option
+- [x] 5.4 Implement the confirmation tiers (keypress for containers only, exact stack name otherwise) and the pre-flight that blocks every destructive step when start-again is ticked and the environment check fails; verify model tests for each tier, wrong name, and that a failing pre-flight removes nothing
+- [x] 5.5 Execute the wizard plan stopping at the first failure, listing kept shared resources without treating them as failures, and reporting completed steps and that the stack is down when it fails midway or when start-again is unticked; verify model tests for success, midway failure, and kept images
+- [x] 5.6 Add wizard explainers (each option, the build-cache scope, what the order means) and document the wizard in the README; verify the explainer coverage test and that the documented order matches the plan tests
 
 ## 6. Integration
 

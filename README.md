@@ -43,6 +43,7 @@ Every action runs a real `docker compose` command and shows it in the log at the
 | `c` | (images view) re-check every image against its registry |
 | `f` | make the selected service fresh: fetch a current image, then recreate its container |
 | `F` | make every service of the stack fresh |
+| `W` | fresh start: guided wipe and rebuild of the selected stack |
 | `?` | explain the focused item; `left`/`right` browse cards |
 | `esc` | close an overlay |
 | `q` / `ctrl+c` | quit |
@@ -112,6 +113,25 @@ Registry checks use `docker buildx imagetools inspect`, which only reads. They r
 - **Stops at the first failure.** A failed pull or build leaves the existing container running.
 - **Refused with an unset variable.** If a compose file uses a variable that is not set where docker-dude was started, nothing is pulled, built or recreated, and the message names the variable.
 - Pulls and builds may take many minutes; the interface stays usable and the status line names the current step.
+
+## Fresh start
+
+`W` opens a wizard that throws away what you tick and rebuilds the stack. Nothing runs until you have seen every command.
+
+| Option | What it does | Confirmation |
+|---|---|---|
+| containers and networks | always removed (`docker compose ... down`) | one key |
+| images | `docker image rm` for each image the stack uses | stack name |
+| volumes | `down -v`: deletes the stack's named volumes, **your data** | stack name |
+| build cache | `docker builder prune -f`: shared by **every project** on the machine | stack name |
+| start again | fetch fresh images (`pull` / `build --pull`), then `docker compose ... up -d` | none |
+
+Sizes are shown next to each option, or `unknown` if they could not be read. Anything that deletes images, volumes or the build cache needs the exact stack name typed.
+
+- **Steps run in this order:** remove containers (and volumes), remove images, clear the build cache, fetch fresh images, start. The first failure stops the run, and the result lists what ran and what did not.
+- **Images used elsewhere are kept.** An image that a container outside the stack uses is never removed (it would break the other project); it is listed as kept with the reason. If that cannot be checked the image is kept.
+- **Nothing is removed unless starting again can work.** The compose files and their variables are checked first; an unset variable refuses the wizard before anything is touched.
+- **After a failure part-way,** the stack may be down. The result says so and shows the exact failed command.
 
 ## Layout
 

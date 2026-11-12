@@ -25,6 +25,8 @@ func newPlanModal(p compose.Plan, images []compose.ServiceImage, onYes func(comp
 	return &planModal{plan: p, images: images, onYes: onYes}
 }
 
+func (p *planModal) tall() {}
+
 func (p *planModal) hints() []hint {
 	h := []hint{{"y", "run"}}
 	if p.plan.HasBuild() {
@@ -107,17 +109,8 @@ func (p *planModal) view(width, height int, _ theme.Glyphs) string {
 		tail = append(tail, theme.Fg(theme.Mint).Render("No cache: "+state))
 	}
 
-	// Keep the box inside the screen: trim the command list, never the notes.
-	room := height - 2 - len(head) - len(tail)
-	if room < 1 {
-		room = 1
-	}
-	if len(steps) > room {
-		more := len(steps) - (room - 1)
-		steps = append(steps[:room-1:room-1], theme.Fg(theme.Dim).Render(fmt.Sprintf("...and %d more line(s)", more)))
-	}
-
-	rows := append(append(head, steps...), tail...)
+	// Keep the box inside the screen: shorten the command list, never the notes.
+	rows := fitRows(head, steps, tail, height-2)
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(theme.Amber)).

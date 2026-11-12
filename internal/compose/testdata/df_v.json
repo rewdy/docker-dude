@@ -1,0 +1,25 @@
+{
+"Volumes": [
+{
+"Availability": "N/A",
+"Driver": "local",
+"Group": "N/A",
+"Labels": "com.docker.compose.config-hash=1db3ffeeed04a04ed6009b6dee98b69ebd84095c1235410fb6e4c98956075d91,com.docker.compose.project=dd-fx,com.docker.compose.version=5.6.1,com.docker.compose.volume=data",
+"Links": "1",
+"Mountpoint": "/var/lib/docker/volumes/dd-fx_data/_data",
+"Name": "dd-fx_data",
+"Scope": "local",
+"Size": "2MB",
+"Status": "N/A"
+},
+{
+"Name": "other-project_db",
+"Size": "3.4GB",
+"Links": "0",
+"Labels": "com.docker.compose.project=other-project"
+}
+],
+"BuildCache": [],
+"Images": [],
+"Containers": []
+}

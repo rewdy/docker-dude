@@ -86,3 +86,18 @@ func TestBannerKeepsGradientWhenColoured(t *testing.T) {
 		t.Fatal("expected truecolor escapes in banner")
 	}
 }
+
+func TestBannerForCollapsesWhenTheTerminalIsShort(t *testing.T) {
+	withProfile(t, termenv.Ascii)
+	full := BannerFor(100, MinHeightForBanner, Unicode)
+	if strings.Count(full, "\n")+1 != BannerHeight {
+		t.Fatalf("at the minimum height the full banner is drawn:\n%s", full)
+	}
+	short := BannerFor(100, MinHeightForBanner-1, Unicode)
+	if strings.Contains(short, "\n") || !strings.HasPrefix(short, "docker dude") {
+		t.Fatalf("one row below the minimum the title collapses:\n%s", short)
+	}
+	if BannerFor(100, 0, Unicode) != Banner(100, Unicode) {
+		t.Fatal("an unknown height (0) keeps the width-based behaviour")
+	}
+}

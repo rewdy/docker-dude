@@ -50,3 +50,8 @@ func ProjectDirOf(cs []Container) string {
 	}
 	return ""
 }
+
+// CommandLine renders a command for this stack as a copy-pasteable shell line.
+func (s Stack) CommandLine(verb string, extra ...string) string {
+	return Step{Args: s.Args(verb, extra...)}.CommandLine()
+}

@@ -50,6 +50,20 @@ func Banner(width int, g Glyphs) string {
 	return strings.Join(out, "\n")
 }
 
+// MinHeightForBanner is the terminal height below which the full banner is not
+// drawn: with the panes at their minimum size the screen needs this many rows,
+// and anything shorter would scroll the top of the screen away.
+const MinHeightForBanner = BannerHeight + 12
+
+// BannerFor renders the header for a terminal of the given size: the full banner
+// when there is room for it in both directions, otherwise the one-line title.
+func BannerFor(width, height int, g Glyphs) string {
+	if height > 0 && height < MinHeightForBanner {
+		return collapsedTitle(width, g)
+	}
+	return Banner(width, g)
+}
+
 func collapsedTitle(width int, g Glyphs) string {
 	title := Gradient(fallbackTitle)
 	used := lipgloss.Width(fallbackTitle)

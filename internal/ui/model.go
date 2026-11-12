@@ -116,6 +116,8 @@ type Model struct {
 	checker      UpstreamChecker // nil disables upstream checks
 
 	running runState // a make-fresh plan in flight; blocks other actions
+	wipeSrc WipeSource
+	wipeRun wipeRun // a fresh start in flight; blocks other actions
 
 	act       Actions // nil disables action keys
 	busy      int     // commands in flight; the UI stays responsive while > 0
@@ -133,7 +135,8 @@ func Default() Model {
 	ex := runner.Docker{}
 	return New(ComposeBackend{Ex: ex}, RealClock{}, theme.DetectGlyphs()).
 		WithActions(ComposeActions{Ex: ex}).
-		WithImages(ComposeImages{Ex: ex}, fresh.NewChecker(ex, nil))
+		WithImages(ComposeImages{Ex: ex}, fresh.NewChecker(ex, nil)).
+		WithWipe(ComposeWipe{Ex: ex})
 }
 
 // Init runs the first preflight and schedules the refresh loop.
@@ -216,6 +219,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case envMsg:
 		return m.onEnv(msg)
 
+	case wipePrepMsg:
+		return m.onWipePrep(msg)
+
+	case startWipeMsg:
+		return m.startWipe(msg)
+
+	case wipeStepMsg:
+		return m.onWipeStep(msg)
+
 	case freshPrepMsg:
 		return m.onFreshPrep(msg)
 
@@ -267,6 +279,8 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m.recheck()
 		}
 		return m, nil
+	case "W":
+		return m.wipeKey()
 	case "f":
 		return m.freshKey(false)
 	case "F":
@@ -418,7 +432,7 @@ func (m Model) render() string {
 	if m.preflight != nil {
 		return m.errorScreen()
 	}
-	banner := theme.Banner(m.width, m.glyphs)
+	banner := theme.BannerFor(m.width, m.height, m.glyphs)
 	bannerH := strings.Count(banner, "\n") + 1
 
 	leftW := min(max(m.width/4, 22), 34)
@@ -447,18 +461,23 @@ func (m Model) render() string {
 
 	body := lipgloss.JoinHorizontal(lipgloss.Top, left, " ", right)
 	if m.modal != nil {
-		body = overlay(body, m.modal.view(m.width, bodyH+1, m.glyphs))
+		if _, tall := m.modal.(tallModal); !tall {
+			body = overlay(body, m.modal.view(m.width, bodyH+1, m.glyphs))
+		}
 	}
 
-	return strings.Join([]string{
+	screen := strings.Join([]string{
 		banner,
 		"",
 		body,
 		titleBar("LOG", m.width, m.glyphs, false),
 		logView(m.log, m.width, logHeight, m.glyphs),
-		m.statusLine(),
-		hintBar(m.hints(), m.width),
 	}, "\n")
+	if _, tall := m.modal.(tallModal); tall && m.modal != nil {
+		// Everything above the status and hint rows is available to the modal.
+		screen = overlay(screen, m.modal.view(m.width, strings.Count(screen, "\n")+1, m.glyphs))
+	}
+	return strings.Join([]string{screen, m.statusLine(), hintBar(m.hints(), m.width)}, "\n")
 }
 
 // statusLine shows what is running, or the latest notice: amber for guidance,

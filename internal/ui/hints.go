@@ -65,7 +65,7 @@ func (m Model) hints() []hint {
 		return []hint{{"↑↓", "select"}, {"f", "make fresh"}, {"F", "fresh: all"}, {"c", "re-check"}, {"i", "containers"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
 	}
 	if m.focus == paneStacks {
-		return []hint{{"↑↓", "select stack"}, {"i", "images"}, {"F", "make fresh"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
+		return []hint{{"↑↓", "select stack"}, {"i", "images"}, {"F", "make fresh"}, {"W", "fresh start"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
 	}
 	return []hint{{"↑↓", "select container"}, {"i", "images"}, {"f", "make fresh"}, {"r", "restart"}, {"p", "pause"}, {"s", "shell"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
 }

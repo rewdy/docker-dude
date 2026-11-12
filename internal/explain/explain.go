@@ -44,6 +44,12 @@ const (
 
 	EnvUnset = "env:unset"
 
+	WizardOverview = "wizard:overview"
+	WizardImages   = "wizard:images"
+	WizardVolumes  = "wizard:volumes"
+	WizardCache    = "wizard:cache"
+	WizardOrder    = "wizard:order"
+
 	HealthUnhealthy = "health:unhealthy"
 	HealthStarting  = "health:starting"
 	ContainerRun    = "container:run"
@@ -57,6 +63,9 @@ var StateKeys = []string{StateRunning, StatePaused, StateExited, StateRestart, S
 
 // PaneKeys lists every pane key.
 var PaneKeys = []string{PaneStacks, PaneContainers, PaneLog, PaneImages}
+
+// WizardKeys lists every fresh-start wizard key.
+var WizardKeys = []string{WizardOverview, WizardImages, WizardVolumes, WizardCache, WizardOrder}
 
 // StatusKeys lists every image freshness status key.
 var StatusKeys = []string{StatusCurrent, StatusNewer, StatusBuilt, StatusRecreate, StatusUnknown, StatusNotOnDisk}
@@ -89,6 +98,12 @@ var entries = map[string]Entry{
 	StatusRecreate:  {"Pulled, not recreated", "A newer image is already on your machine, but this container was started from the previous one. Restarting does not switch images; recreating does:\n\n  {compose} up -d --no-deps {service}"},
 	StatusUnknown:   {"Unknown", "The registry could not be checked ({reason}), so the age is the only indicator. A very old image is worth refreshing; a recent one probably is not stale."},
 	StatusNotOnDisk: {"Not on disk", "This image has not been pulled or built on this machine yet. Starting the stack fetches it:\n\n  {compose} up -d {service}"},
+
+	WizardOverview: {"Fresh start", "Throws away what you tick and rebuilds the stack from scratch. Containers and networks are always removed. Everything else is your choice, and anything that deletes data or images needs the stack name typed to confirm. Use it when a service keeps running something old and a simple refresh did not help."},
+	WizardImages:   {"Images", "Removes the images this stack uses so they are fetched again. An image another project's container is using is kept and listed, so this never pulls an image out from under something else. If you only want a newer image, Make fresh (f) is lighter: it keeps everything else."},
+	WizardVolumes:  {"Volumes", "Volumes hold your data: databases, uploaded files, anything a container writes that should survive. Deleting them cannot be undone, and the stack starts empty. Leave this unticked unless you want a clean slate."},
+	WizardCache:    {"Build cache", "Docker keeps build layers so builds are fast. That cache is shared by EVERY project on this machine, not just this stack, so clearing it makes the next build of all of them slower. It can fix a build that keeps reusing a stale layer; a no-cache build (t in Make fresh) does the same for one service without touching anyone else."},
+	WizardOrder:    {"Order of steps", "1. Remove containers (and volumes if ticked). 2. Remove images nothing else uses. 3. Clear the build cache. 4. Fetch fresh images. 5. Start the stack. It stops at the first failure. If that happens after step 1 the stack is left down, and the result says so and shows what ran. Nothing is removed unless starting again can work: the compose files are checked first."},
 
 	EnvUnset: {"Variable not set", "The compose files use {vars}, which is not set where docker-dude was started, so image names come out blank (like /nginx:alpine). Pulling, building and recreating are turned off until it is set. Quit, set it in your shell or .env, and start docker-dude again."},
 

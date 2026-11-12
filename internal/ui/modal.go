@@ -20,6 +20,10 @@ type modal interface {
 	view(width, height int, g theme.Glyphs) string
 }
 
+// tallModal is implemented by modals that need the whole screen (the plan, the
+// wizard and its result), not just the pane area.
+type tallModal interface{ tall() }
+
 // explainer is the `?` overlay: a small carousel of plain-English cards.
 type explainer struct {
 	cards []explain.Entry
@@ -95,4 +99,25 @@ func (e *explainer) view(width, height int, _ theme.Glyphs) string {
 		lines = lines[:height]
 	}
 	return strings.Join(lines, "\n")
+}
+
+// explainerOver shows an explainer on top of another modal and returns to it,
+// untouched, when closed. The wizard uses it so `?` never loses the user's choices.
+type explainerOver struct {
+	inner modal
+	ex    *explainer
+}
+
+func (e *explainerOver) hints() []hint { return e.ex.hints() }
+
+func (e *explainerOver) update(k tea.KeyMsg) (modal, tea.Cmd) {
+	next, cmd := e.ex.update(k)
+	if next == nil {
+		return e.inner, cmd
+	}
+	return e, cmd
+}
+
+func (e *explainerOver) view(width, height int, g theme.Glyphs) string {
+	return e.ex.view(width, height, g)
 }
