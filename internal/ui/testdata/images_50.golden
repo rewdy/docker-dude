@@ -1,0 +1,10 @@
+SERVICE   STATUS                 AGE  IMAGE       
+api       built locally          1d   api         
+batch     not on disk            -    batch:1     
+nginx     current                7d   nginx:alpine
+redis     newer available        70d  valkey:8-al…
+swagger…  unknown                70d  swagger-ui  
+worker    pulled, not recreated  3d   worker:1    
+pending   checking...            2d   pending:1   
+· · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · 

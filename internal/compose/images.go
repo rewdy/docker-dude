@@ -110,6 +110,13 @@ func digestsOf(repoDigests []string) []string {
 	return out
 }
 
+// ValidRef reports whether ref can be a real image reference: not empty, not
+// starting with "/" (a registry prefix that resolved to nothing, as when a
+// variable is unset), and without whitespace.
+func ValidRef(ref string) bool {
+	return ref != "" && !strings.HasPrefix(ref, "/") && !strings.ContainsAny(ref, " \t\n")
+}
+
 // ImageRefs returns the image reference of every service, from
 // `compose config --format json`, and which of them are built.
 func ImageRefs(ctx context.Context, ex runner.Executor, s Stack) (refs map[string]string, built map[string]bool, res runner.Result, err error) {
@@ -179,7 +186,7 @@ func ListImages(ctx context.Context, ex runner.Executor, s Stack, containers []C
 	var list []string
 	seen := map[string]bool{}
 	for _, r := range refs {
-		if n := normalizeRef(r); r != "" && !seen[n] {
+		if n := normalizeRef(r); ValidRef(r) && !seen[n] {
 			seen[n] = true
 			list = append(list, r)
 		}

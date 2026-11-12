@@ -39,6 +39,8 @@ Every action runs a real `docker compose` command and shows it in the log at the
 | `d` | down: preview what will be removed, then press `y` |
 | `D` | down and delete volumes: preview, then type the stack name |
 | `s` | open a shell in the selected container (`exit` returns here) |
+| `i` | switch the right pane between containers and **images** |
+| `c` | (images view) re-check every image against its registry |
 | `?` | explain the focused item; `left`/`right` browse cards |
 | `esc` | close an overlay |
 | `q` / `ctrl+c` | quit |
@@ -74,6 +76,23 @@ docker compose -f path/to/throwaway.yaml up -d      # needs services "web" and "
 DD_E2E_STACK=<project-name> go test ./internal/ui -run E2E -v
 ```
 
+## Images view
+
+Press `i` to see the image each service runs: how old it is, and whether a newer one exists upstream.
+
+| Status | Meaning |
+|---|---|
+| `current` | the registry's copy of this tag is the one you have |
+| `newer available` | the registry has a different image under this tag; Compose will not fetch it for you |
+| `pulled, not recreated` | a newer image is already on disk, but the container still runs the old one |
+| `built locally` | built from a Dockerfile; there is no registry copy to compare |
+| `unknown` | the registry could not be checked (offline, no credentials, tag removed, no `docker buildx`); only the age is shown |
+| `not on disk` | never pulled or built here |
+
+Age is time since the image was created. With no registry answer, images older than 60 days are shown in amber. Press `?` on a row for a plain-English reason and the exact command that fixes it.
+
+Registry checks use `docker buildx imagetools inspect`, which only reads. They run in the background (at most four at once), are cached for ten minutes, and never appear in the command log. If a compose file uses a variable that is not set where docker-dude was started, the view says which one and why it matters.
+
 ## Layout
 
 | Path | Contents |
@@ -82,5 +101,6 @@ DD_E2E_STACK=<project-name> go test ./internal/ui -run E2E -v
 | `internal/runner` | runs docker commands, records the exact command line |
 | `internal/compose` | preflight, stack and container parsing, actions |
 | `internal/explain` | plain-English explanations and error summaries |
+| `internal/fresh` | image freshness status, age, and the cached upstream checker |
 | `internal/theme` | palette, gradient, banner, textures |
 | `internal/ui` | Bubble Tea model, panes, log, overlays |

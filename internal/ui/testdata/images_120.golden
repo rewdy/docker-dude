@@ -1,0 +1,10 @@
+SERVICE                                 STATUS                 AGE  IMAGE                                       SIZE   
+api                                     built locally          1d   api                                         731.8MB
+batch                                   not on disk            -    batch:1                                     -      
+nginx                                   current                7d   nginx:alpine                                62.7MB 
+redis                                   newer available        70d  valkey:8-alpine                             48MB   
+swagger-ui                              unknown                70d  swagger-ui                                  136.6MB
+worker                                  pulled, not recreated  3d   worker:1                                    1.5kB  
+pending                                 checking...            2d   pending:1                                   9B     
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 

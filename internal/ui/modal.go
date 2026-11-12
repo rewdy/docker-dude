@@ -27,10 +27,13 @@ type explainer struct {
 }
 
 // newExplainer builds an overlay from explainer keys, skipping unknown ones.
-func newExplainer(keys ...string) *explainer {
+func newExplainer(keys ...string) *explainer { return newExplainerWith(nil, keys...) }
+
+// newExplainerWith fills {placeholders} in each card from vars.
+func newExplainerWith(vars map[string]string, keys ...string) *explainer {
 	e := &explainer{}
 	for _, k := range keys {
-		if c, ok := explain.For(k); ok {
+		if c, ok := explain.Render(k, vars); ok {
 			e.cards = append(e.cards, c)
 		}
 	}

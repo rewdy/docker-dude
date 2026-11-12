@@ -61,8 +61,11 @@ func (m Model) hints() []hint {
 	if m.preflight != nil {
 		return []hint{{"r", "retry"}, {"q", "quit"}}
 	}
-	if m.focus == paneStacks {
-		return []hint{{"↑↓", "select stack"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
+	if m.mode == modeImages {
+		return []hint{{"↑↓", "select"}, {"c", "re-check"}, {"i", "containers"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
 	}
-	return []hint{{"↑↓", "select container"}, {"r", "restart"}, {"p", "pause"}, {"s", "shell"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
+	if m.focus == paneStacks {
+		return []hint{{"↑↓", "select stack"}, {"i", "images"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
+	}
+	return []hint{{"↑↓", "select container"}, {"i", "images"}, {"r", "restart"}, {"p", "pause"}, {"s", "shell"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
 }

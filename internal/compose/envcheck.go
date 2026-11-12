@@ -90,3 +90,21 @@ func CheckEnv(ctx context.Context, ex runner.Executor, s Stack) (EnvProblem, run
 	p.BadRef = BadImageRefs(res.Stdout)
 	return p, res, nil
 }
+
+// Short is a one-line-ish banner naming the problem and what it disables.
+func (p EnvProblem) Short() string {
+	switch {
+	case len(p.Unset) > 0:
+		noun := "Variable"
+		verb := "is"
+		if len(p.Unset) > 1 {
+			noun, verb = "Variables", "are"
+		}
+		return fmt.Sprintf("%s %s %s not set: pulls, builds and recreates are disabled until docker-dude is started with %s set.",
+			noun, strings.Join(p.Unset, ", "), verb, map[bool]string{true: "them", false: "it"}[len(p.Unset) > 1])
+	case len(p.BadRef) > 0:
+		return fmt.Sprintf("Blank image name (%s): pulls, builds and recreates are disabled. A variable in the compose files is probably not set.",
+			strings.Join(p.BadRef, ", "))
+	}
+	return ""
+}

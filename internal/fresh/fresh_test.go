@@ -93,7 +93,7 @@ func TestFormatAge(t *testing.T) {
 	cases := map[time.Duration]string{
 		0: "-", -time.Hour: "-", 10 * time.Second: "1m", 5 * time.Minute: "5m", 3 * time.Hour: "3h",
 		23*time.Hour + 59*time.Minute: "23h", day: "1d", 12 * day: "12d", 59 * day: "59d",
-		60 * day: "2mo", 70 * day: "2mo", 200 * day: "6mo", 400 * day: "13mo", 800 * day: "2y",
+		60 * day: "60d", 70 * day: "70d", 89 * day: "89d", 90 * day: "3mo", 200 * day: "6mo", 400 * day: "13mo", 800 * day: "2y",
 	}
 	for d, want := range cases {
 		if got := FormatAge(d); got != want {

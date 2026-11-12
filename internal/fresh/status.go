@@ -77,7 +77,7 @@ func Age(created, now time.Time) time.Duration {
 	return now.Sub(created)
 }
 
-// FormatAge renders an age compactly: "3h", "12d", "5mo", "2y". Zero reads "-".
+// FormatAge renders an age compactly: "3h", "70d", "5mo", "2y". Zero reads "-".
 func FormatAge(d time.Duration) string {
 	const day = 24 * time.Hour
 	switch {
@@ -87,7 +87,7 @@ func FormatAge(d time.Duration) string {
 		return fmt.Sprintf("%dm", max(int(d.Minutes()), 1))
 	case d < day:
 		return fmt.Sprintf("%dh", int(d.Hours()))
-	case d < 60*day:
+	case d < 90*day:
 		return fmt.Sprintf("%dd", int(d/day))
 	case d < 2*365*day:
 		return fmt.Sprintf("%dmo", int(d/(30*day)))

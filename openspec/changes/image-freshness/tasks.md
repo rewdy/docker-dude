@@ -19,11 +19,11 @@
 
 ## 3. Images view
 
-- [ ] 3.1 Build the images table (service, image, age, status, size) with width-responsive columns and a checking indicator for pending rows; verify golden output at 120, 80 and 50 columns
-- [ ] 3.2 Wire the images key to toggle the view, preserving stack and selection, with context hints and an empty state; verify model tests for toggling, selection kept, and no stack selected
-- [ ] 3.3 Feed checker results into the model without blocking input, and re-check on request; verify model tests with a fake checker for pending, resolved, unknown and re-check
-- [ ] 3.4 Show the unset-variable banner on the images view and the explainer `?` on each row; verify a model test renders the banner naming the variable and the explainer card for each status
-- [ ] 3.5 Update `docs/theme.md` and the README keymap for the images view; verify the theme-doc test still passes and the documented keys exist in the hint tests
+- [x] 3.1 Build the images table (service, image, age, status, size) with width-responsive columns and a checking indicator for pending rows; verify golden output at 120, 80 and 50 columns
+- [x] 3.2 Wire the images key to toggle the view, preserving stack and selection, with context hints and an empty state; verify model tests for toggling, selection kept, and no stack selected
+- [x] 3.3 Feed checker results into the model without blocking input, and re-check on request; verify model tests with a fake checker for pending, resolved, unknown and re-check
+- [x] 3.4 Show the unset-variable banner on the images view and the explainer `?` on each row; verify a model test renders the banner naming the variable and the explainer card for each status
+- [x] 3.5 Update `docs/theme.md` and the README keymap for the images view; verify the theme-doc test still passes and the documented keys exist in the hint tests
 
 ## 4. Make fresh
 

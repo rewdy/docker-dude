@@ -12,6 +12,7 @@ import (
 
 	"docker-dude/internal/compose"
 	"docker-dude/internal/explain"
+	"docker-dude/internal/fresh"
 	"docker-dude/internal/runner"
 	"docker-dude/internal/theme"
 )
@@ -106,6 +107,14 @@ type Model struct {
 	log   []LogEntry
 	modal modal // open overlay (explainer, confirmation); owns the keyboard while set
 
+	mode         viewMode // containers table or images table in the right pane
+	images       imagesTable
+	imagesLoaded bool
+	imagesErr    string
+	env          envState
+	imgSrc       ImageSource     // nil disables the images view
+	checker      UpstreamChecker // nil disables upstream checks
+
 	act       Actions // nil disables action keys
 	busy      int     // commands in flight; the UI stays responsive while > 0
 	busyLabel string
@@ -120,7 +129,9 @@ func New(be Backend, clk Clock, g theme.Glyphs) Model {
 // Default builds the model wired to the real docker CLI.
 func Default() Model {
 	ex := runner.Docker{}
-	return New(ComposeBackend{Ex: ex}, RealClock{}, theme.DetectGlyphs()).WithActions(ComposeActions{Ex: ex})
+	return New(ComposeBackend{Ex: ex}, RealClock{}, theme.DetectGlyphs()).
+		WithActions(ComposeActions{Ex: ex}).
+		WithImages(ComposeImages{Ex: ex}, fresh.NewChecker(ex, nil))
 }
 
 // Init runs the first preflight and schedules the refresh loop.
@@ -181,6 +192,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			} else {
 				m.table.setRows(msg.rows)
 			}
+			if m.mode == modeImages && msg.err == nil {
+				return m, tea.Batch(m.endPoll(), m.loadImagesCmd(), m.envCmd())
+			}
 		}
 		return m, m.endPoll()
 
@@ -190,6 +204,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case startedMsg:
 		return m.onStarted(msg)
+
+	case imagesMsg:
+		return m.onImages(msg)
+
+	case upstreamMsg:
+		return m.onUpstream(msg)
+
+	case envMsg:
+		return m.onEnv(msg)
 
 	case previewMsg:
 		return m.onPreview(msg)
@@ -224,17 +247,33 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	switch k.String() {
 	case "?":
-		m.modal = newExplainer(m.explainKeys()...)
+		m.modal = newExplainerWith(m.explainVars(), m.explainKeys()...)
+		return m, nil
+	case "i":
+		return m.toggleImages()
+	case "c":
+		if m.mode == modeImages {
+			return m.recheck()
+		}
 		return m, nil
 	case "r":
+		if m.mode == modeImages {
+			return m.warn(imagesActionMsg), nil
+		}
 		return m.restartKey()
 	case "p":
+		if m.mode == modeImages {
+			return m.warn(imagesActionMsg), nil
+		}
 		return m.pauseKey()
 	case "d":
 		return m.downKey(false)
 	case "D":
 		return m.downKey(true)
 	case "s":
+		if m.mode == modeImages {
+			return m.warn(imagesActionMsg), nil
+		}
 		return m.shellKey()
 	case "tab":
 		if m.focus == paneStacks {
@@ -252,7 +291,11 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) move(delta int) (tea.Model, tea.Cmd) {
 	if m.focus == paneContainers {
-		m.table.move(delta)
+		if m.mode == modeImages {
+			m.images.move(delta)
+		} else {
+			m.table.move(delta)
+		}
 		return m, nil
 	}
 	before := m.stacks.selectedName()
@@ -262,7 +305,14 @@ func (m Model) move(delta int) (tea.Model, tea.Cmd) {
 	}
 	m.table.setRows(nil) // do not show the previous stack's containers under the new name
 	m.table.sel = 0
-	return m, m.loadContainersCmd()
+	m.resetImages()
+	cmd := m.loadContainersCmd()
+	if m.mode == modeImages {
+		// Images need the new stack's containers (for the recreate check), which
+		// arrive with containersMsg; the images load follows from there.
+		return m, cmd
+	}
+	return m, cmd
 }
 
 // startPoll begins a refresh cycle unless one is already running.
@@ -319,6 +369,9 @@ func (m *Model) loadContainersCmd() tea.Cmd {
 // explainKeys returns the explainer cards for the focused item, most specific
 // first, so `?` on a paused container shows its state before the pane.
 func (m Model) explainKeys() []string {
+	if m.mode == modeImages && m.focus == paneContainers {
+		return m.imageExplainKeys()
+	}
 	if m.focus == paneStacks {
 		return []string{explain.PaneStacks, explain.PaneContainers, explain.PaneLog}
 	}
@@ -360,15 +413,22 @@ func (m Model) render() string {
 
 	selName := m.stacks.selectedName()
 	rightTitle := "CONTAINERS"
+	if m.mode == modeImages {
+		rightTitle = "IMAGES"
+	}
 	if selName != "" {
 		rightTitle += " - " + selName
+	}
+	rightBody := m.table.view(rightW, bodyH, m.glyphs, m.focus == paneContainers)
+	if m.mode == modeImages {
+		rightBody = m.imagesBody(rightW, bodyH)
 	}
 	left := lipgloss.JoinVertical(lipgloss.Left,
 		titleBar("STACKS", leftW, m.glyphs, m.focus == paneStacks),
 		m.stacks.view(leftW, bodyH, m.glyphs, m.focus == paneStacks))
 	right := lipgloss.JoinVertical(lipgloss.Left,
 		titleBar(rightTitle, rightW, m.glyphs, m.focus == paneContainers),
-		m.table.view(rightW, bodyH, m.glyphs, m.focus == paneContainers))
+		rightBody)
 
 	body := lipgloss.JoinHorizontal(lipgloss.Top, left, " ", right)
 	if m.modal != nil {

@@ -18,6 +18,8 @@ Source: `internal/theme`. Blue and green carry the brand; amber and red appear o
 
 Green means running or success, amber caution, red destructive or error.
 
+In the images view the status column uses the same meanings: green `current`, amber `newer available` and `pulled, not recreated`, red `not on disk`, blue `built locally`, and dim `unknown` (amber once the image is over 60 days old with no registry answer).
+
 ## Background
 
 Every screen is painted edge to edge on `base` (`#0B1F33`), so the app reads the same whatever the user's terminal theme is (`theme.Paint`). Each line is padded to the terminal width and the screen to its height, and the background is re-applied after every style reset so no segment falls back to the terminal's own colour. With colour off (`NO_COLOR`, non-TTY) nothing is painted.

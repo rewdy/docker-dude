@@ -240,3 +240,50 @@ func TestPlatformString(t *testing.T) {
 }
 
 var _ = time.Now
+
+func TestListImagesDoesNotInspectBlankReferences(t *testing.T) {
+	cfg := `{"name":"p","services":{"web":{"image":"/nginx:alpine"},"db":{"image":"postgres:16"}}}`
+	f := &runner.Fake{Results: map[string]runner.Result{
+		cfgKey:                      {Stdout: cfg},
+		"image inspect postgres:16": {Stdout: "[]"},
+	}}
+	got, err := ListImages(context.Background(), f, fxStack(), nil)
+	if err != nil {
+		t.Fatalf("blank references must not break the listing: %v", err)
+	}
+	for _, c := range f.Calls {
+		if strings.Join(c, " ") == "image inspect /nginx:alpine postgres:16" || strings.Contains(strings.Join(c, " "), "/nginx") {
+			t.Fatalf("blank reference was passed to docker: %v", c)
+		}
+	}
+	if w := byService(got)["web"]; w.Local() || w.Ref != "/nginx:alpine" {
+		t.Fatalf("web should be listed, not on disk: %+v", w)
+	}
+}
+
+func TestValidRef(t *testing.T) {
+	for ref, want := range map[string]bool{"nginx": true, "reg.io:443/a/b:1": true, "": false, "/nginx:alpine": false, "a b": false, "a\tb": false} {
+		if ValidRef(ref) != want {
+			t.Errorf("ValidRef(%q) != %v", ref, want)
+		}
+	}
+}
+
+func TestEnvShortNamesTheVariableAndWhatIsDisabled(t *testing.T) {
+	one := EnvProblem{Unset: []string{"REG"}}.Short()
+	for _, w := range []string{"REG", "is not set", "pulls, builds and recreates are disabled", "started with it set"} {
+		if !strings.Contains(one, w) {
+			t.Errorf("missing %q: %s", w, one)
+		}
+	}
+	two := EnvProblem{Unset: []string{"A", "B"}}.Short()
+	if !strings.Contains(two, "Variables A, B are not set") || !strings.Contains(two, "with them set") {
+		t.Errorf("plural: %s", two)
+	}
+	if got := (EnvProblem{BadRef: []string{"/x:1"}}).Short(); !strings.Contains(got, "/x:1") || !strings.Contains(got, "disabled") {
+		t.Errorf("blank-ref form: %s", got)
+	}
+	if (EnvProblem{}).Short() != "" {
+		t.Error("healthy stack has no banner")
+	}
+}
