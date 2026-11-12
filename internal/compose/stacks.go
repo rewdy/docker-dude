@@ -16,6 +16,7 @@ type Stack struct {
 	Status      string   // raw, e.g. "running(4)" or "running(2), exited(1)"
 	ConfigFiles []string // compose files, in merge order
 	Running     int      // count of running containers parsed from Status
+	ProjectDir  string   // working directory recorded on its containers; "" until known
 }
 
 type lsEntry struct {

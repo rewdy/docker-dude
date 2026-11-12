@@ -1,0 +1,2 @@
+docker: unknown command: docker nosuchcmd
+

@@ -1,0 +1,7 @@
+time="2026-11-12T16:50:35-06:00" level=warning msg="The \"DD_FX_REGISTRY\" variable is not set. Defaulting to a blank string."
+ Image /nginx:alpine Pulling 
+ Image /nginx:alpine Error error pulling image: /nginx:alpine
+ Image dd-fx-api Pulling 
+ Image dd-fx-api Interrupted 
+invalid reference format
+invalid reference format

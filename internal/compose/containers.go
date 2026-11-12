@@ -22,6 +22,9 @@ type Container struct {
 	Ports   string // raw, as docker prints it
 	Built   bool   // service has a `build:` section (image built locally)
 	OneOff  bool   // created by `compose run`
+
+	ImageID    string // image ID the container was created from (compose label)
+	WorkingDir string // stack's project directory (compose label)
 }
 
 type psEntry struct {
@@ -135,6 +138,9 @@ func ParseContainers(data []byte) ([]Container, error) {
 			Health:  e.Health,
 			Ports:   e.Ports,
 			OneOff:  label(e.Labels, "com.docker.compose.oneoff") == "True",
+
+			ImageID:    label(e.Labels, "com.docker.compose.image"),
+			WorkingDir: label(e.Labels, "com.docker.compose.project.working_dir"),
 		})
 	}
 	return out, nil

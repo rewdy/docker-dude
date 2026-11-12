@@ -1,0 +1,1 @@
+ERROR: docker.io/library/nginx:definitely-not-a-tag-xyz: not found

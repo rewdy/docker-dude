@@ -34,3 +34,23 @@ user key      -> Actions (restart, pause, down, shell) -> ActionDoneMsg -> log +
 - Golden files render without colour (`termenv.Ascii`) so they stay readable. Regenerate with `-update`.
 - The model test helper `run` feeds commands back as messages until the model settles and fails if it never does, which catches refresh loops.
 - Driving the real binary needs a pty that answers the terminal queries Bubble Tea sends (`OSC 11` background colour and `CSI 6n` cursor position), otherwise it waits for a reply and shows nothing.
+
+## Image freshness
+
+### Compose and buildx behaviours relied on
+
+Each statement below was observed against the real CLI; the fixtures are in `internal/compose/testdata`.
+
+- **Compose never re-pulls a tag that exists locally.** A service on `nginx:alpine` keeps its old image until `pull` is run, so age and an upstream comparison are the only signals (`images_stack.json`, `inspect_fx.json`).
+- **A running container keeps the image it was created from.** `restart` does not switch to a newly pulled image; only recreating does. The container's `com.docker.compose.image` label holds its image ID (`ps_fx.ndjson`), compared with the ID the reference resolves to now.
+- **Unset variables are only a warning.** `${VAR}` in an image name renders as an empty string (`/nginx:alpine`), `config` exits 0, and `pull` then fails on the blank reference (`warn_unset.txt`, `images_unset.txt`, `pull_unset.txt`). `CheckEnv` parses the warning and also rejects any resolved reference that is blank or starts with `/`, in case the warning text changes.
+- **Commands need the stack's files.** `pull`, `build` and `up` cannot find a stack from the app's working directory. `Stack.Base()` prefixes every command with `-p`, each `-f` and `--project-directory`. `restart`, `pause` and `down` work from the project label alone.
+- **`docker image inspect` exits 1 if any reference is missing but still prints the ones it found** (`inspect_partial.json`, `inspect_partial.err`). `InspectImages` treats that as success.
+- **A bare image name matches its `:latest` tag**, and a registry port is not a tag (`reg.io:443/app` is `:latest`). `normalizeRef` handles both.
+- **A single-platform pull records the platform manifest's digest, not the index's.** `CheckUpstream` therefore compares the registry's index digest and the digest for the local platform (`bx_manifest_index.json`).
+- **`docker buildx imagetools inspect` is read-only** and works through the GitLab dependency proxy and Docker Hub. Failures are distinguishable: `not found` (missing tag), `no such host` (network) and `unknown command` (no buildx), mapped to reasons in `classify` (`bx_notfound.txt`, `bx_nohost.txt`).
+- **A stack disappears from `compose ls` once its containers are removed**, so anything that removes containers then starts them again must carry the stack's files itself.
+
+### Opt-in tests that touch the network
+
+`DD_E2E_NET=1 go test ./internal/compose -run Live` checks real registries, read-only.

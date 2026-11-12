@@ -1,0 +1,1 @@
+ERROR: failed to do request: Head "https://registry.invalid.example/v2/foo/manifests/latest": dial tcp: lookup registry.invalid.example: no such host

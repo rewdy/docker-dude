@@ -2,13 +2,13 @@
 
 ## 1. Compose adapter: images, digests, environment
 
-- [ ] 1.1 Capture fixtures from real output (`compose images`, `image inspect`, `buildx imagetools inspect`, compose warnings for an unset variable) into `internal/compose/testdata`, with local paths replaced; verify no fixture contains a home path or credential
-- [ ] 1.2 Add `Stack` project directory and compose-file metadata (from the `com.docker.compose.project.working_dir` and `config_files` labels) and a helper that prefixes every command with `-p`, each `-f` and `--project-directory`; verify unit tests assert the exact argv, including paths with spaces
-- [ ] 1.3 Implement `ListImages` for a stack (service, reference, image ID, size, created, built flag) from `compose images` plus the existing built detection; verify against fixtures including a built service and a service with no image
-- [ ] 1.4 Implement local digest lookup (`RepoDigests`) and the container-image-label comparison that yields "recreate needed"; verify tests for pulled-not-recreated, current, and a missing image
-- [ ] 1.5 Implement the remote check wrapper around `buildx imagetools inspect` returning current / newer / unknown, comparing the index digest and the local platform digest; verify tests for each outcome plus not-found, unreachable host, auth failure and missing `buildx`
-- [ ] 1.6 Implement the environment check: parse compose's unset-variable warnings and reject resolved image references that are empty or start with `/`; verify against the captured warning fixture and a clean fixture
-- [ ] 1.7 Document the compose and buildx behaviours relied on (no re-pull of local tags, unset variables, stacks vanishing after removal) in `docs/architecture.md`; verify each statement matches a fixture or probe
+- [x] 1.1 Capture fixtures from real output (`compose images`, `image inspect`, `buildx imagetools inspect`, compose warnings for an unset variable) into `internal/compose/testdata`, with local paths replaced; verify no fixture contains a home path or credential
+- [x] 1.2 Add `Stack` project directory and compose-file metadata (from the `com.docker.compose.project.working_dir` and `config_files` labels) and a helper that prefixes every command with `-p`, each `-f` and `--project-directory`; verify unit tests assert the exact argv, including paths with spaces
+- [x] 1.3 Implement `ListImages` for a stack (service, reference, image ID, size, created, built flag) from `compose images` plus the existing built detection; verify against fixtures including a built service and a service with no image
+- [x] 1.4 Implement local digest lookup (`RepoDigests`) and the container-image-label comparison that yields "recreate needed"; verify tests for pulled-not-recreated, current, and a missing image
+- [x] 1.5 Implement the remote check wrapper around `buildx imagetools inspect` returning current / newer / unknown, comparing the index digest and the local platform digest; verify tests for each outcome plus not-found, unreachable host, auth failure and missing `buildx`
+- [x] 1.6 Implement the environment check: parse compose's unset-variable warnings and reject resolved image references that are empty or start with `/`; verify against the captured warning fixture and a clean fixture
+- [x] 1.7 Document the compose and buildx behaviours relied on (no re-pull of local tags, unset variables, stacks vanishing after removal) in `docs/architecture.md`; verify each statement matches a fixture or probe
 
 ## 2. Freshness engine
 
