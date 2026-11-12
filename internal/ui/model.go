@@ -1,0 +1,384 @@
+// Package ui is docker-dude's Bubble Tea interface.
+package ui
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+
+	"docker-dude/internal/compose"
+	"docker-dude/internal/explain"
+	"docker-dude/internal/runner"
+	"docker-dude/internal/theme"
+)
+
+// DefaultInterval is how often stack and container data refresh.
+const DefaultInterval = 3 * time.Second
+
+const cmdTimeout = 15 * time.Second
+
+// Backend is the Docker-facing surface the UI needs for reading state.
+type Backend interface {
+	Preflight(ctx context.Context) *compose.PreflightError
+	Stacks(ctx context.Context) ([]compose.Stack, error)
+	Containers(ctx context.Context, s compose.Stack) ([]compose.Container, error)
+}
+
+// Clock schedules messages; tests substitute a fake.
+type Clock interface {
+	Now() time.Time
+	After(d time.Duration, msg tea.Msg) tea.Cmd
+}
+
+// RealClock is the wall clock.
+type RealClock struct{}
+
+func (RealClock) Now() time.Time { return time.Now() }
+func (RealClock) After(d time.Duration, msg tea.Msg) tea.Cmd {
+	return tea.Tick(d, func(time.Time) tea.Msg { return msg })
+}
+
+// ComposeBackend reads state through the docker compose CLI.
+type ComposeBackend struct{ Ex runner.Executor }
+
+func (b ComposeBackend) Preflight(ctx context.Context) *compose.PreflightError {
+	return compose.Preflight(ctx, b.Ex)
+}
+
+func (b ComposeBackend) Stacks(ctx context.Context) ([]compose.Stack, error) {
+	s, _, err := compose.ListStacks(ctx, b.Ex)
+	return s, err
+}
+
+func (b ComposeBackend) Containers(ctx context.Context, s compose.Stack) ([]compose.Container, error) {
+	c, _, err := compose.ListContainers(ctx, b.Ex, s)
+	return c, err
+}
+
+type pane int
+
+const (
+	paneStacks pane = iota
+	paneContainers
+)
+
+// Messages.
+type (
+	preflightMsg struct{ err *compose.PreflightError }
+	stacksMsg    struct {
+		stacks []compose.Stack
+		err    error
+	}
+	containersMsg struct {
+		stack string
+		rows  []compose.Container
+		err   error
+	}
+	tickMsg struct{}
+
+	// ActionDoneMsg reports a finished user-initiated command. It is logged and
+	// triggers a refresh. Background polling never produces one.
+	ActionDoneMsg struct{ Result runner.Result }
+)
+
+// Model is the root Bubble Tea model.
+type Model struct {
+	be       Backend
+	clk      Clock
+	interval time.Duration
+	glyphs   theme.Glyphs
+
+	width, height int
+	focus         pane
+	stacks        stacksPane
+	table         containersTable
+
+	preflight *compose.PreflightError // non-nil: Docker is unusable, show the error screen
+	loadErr   string                  // last stack/container listing error, if any
+
+	polling      bool // a refresh cycle (stacks then containers) is in flight
+	refreshAgain bool // an action finished mid-cycle; the cycle's data may predate it
+
+	log   []LogEntry
+	modal modal // open overlay (explainer, confirmation); owns the keyboard while set
+}
+
+// New builds the root model.
+func New(be Backend, clk Clock, g theme.Glyphs) Model {
+	return Model{be: be, clk: clk, interval: DefaultInterval, glyphs: g, width: 80, height: 24}
+}
+
+// Default builds the model wired to the real docker CLI.
+func Default() Model {
+	return New(ComposeBackend{Ex: runner.Docker{}}, RealClock{}, theme.DetectGlyphs())
+}
+
+// Init runs the first preflight and schedules the refresh loop.
+func (m Model) Init() tea.Cmd {
+	return tea.Batch(m.preflightCmd(), m.clk.After(m.interval, tickMsg{}))
+}
+
+// Update handles messages.
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
+		return m, nil
+
+	case tea.KeyMsg:
+		return m.handleKey(msg)
+
+	case preflightMsg:
+		recovered := m.preflight != nil && msg.err == nil
+		first := m.preflight == nil && msg.err == nil && len(m.stacks.stacks) == 0 && m.loadErr == "" && !m.polling
+		m.preflight = msg.err
+		if msg.err != nil {
+			m.polling, m.refreshAgain = false, false
+			return m, nil
+		}
+		// Only start a poll when Docker just became usable, so a failing
+		// listing cannot bounce between preflight and poll forever.
+		if recovered || first {
+			return m, m.startPoll()
+		}
+		return m, nil
+
+	case tickMsg:
+		next := m.clk.After(m.interval, tickMsg{})
+		if m.preflight != nil {
+			return m, tea.Batch(m.preflightCmd(), next) // auto-recover once Docker is back
+		}
+		return m, tea.Batch(m.startPoll(), next)
+
+	case stacksMsg:
+		if msg.err != nil {
+			m.loadErr = msg.err.Error()
+			cmd := m.endPoll()
+			return m, tea.Batch(m.preflightCmd(), cmd)
+		}
+		m.loadErr = ""
+		m.stacks.setStacks(msg.stacks)
+		cmd := m.loadContainersCmd()
+		if cmd == nil { // nothing selected, so the cycle ends here
+			return m, m.endPoll()
+		}
+		return m, cmd
+
+	case containersMsg:
+		if sel, ok := m.stacks.selected(); ok && sel.Name == msg.stack {
+			if msg.err != nil {
+				m.loadErr = msg.err.Error()
+			} else {
+				m.table.setRows(msg.rows)
+			}
+		}
+		return m, m.endPoll()
+
+	case ActionDoneMsg:
+		m.log = append(m.log, entryFrom(msg.Result, m.clk.Now()))
+		if m.polling {
+			m.refreshAgain = true
+			return m, nil
+		}
+		return m, m.startPoll()
+	}
+	return m, nil
+}
+
+func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
+	if k.String() == "ctrl+c" {
+		return m, tea.Quit
+	}
+	// An open modal owns the keyboard, so `q` closes an explainer rather than quitting.
+	if m.modal != nil {
+		var cmd tea.Cmd
+		m.modal, cmd = m.modal.update(k)
+		return m, cmd
+	}
+	if k.String() == "q" {
+		return m, tea.Quit
+	}
+	if m.preflight != nil {
+		if k.String() == "r" {
+			return m, m.preflightCmd()
+		}
+		return m, nil
+	}
+	switch k.String() {
+	case "?":
+		m.modal = newExplainer(m.explainKeys()...)
+		return m, nil
+	case "tab":
+		if m.focus == paneStacks {
+			m.focus = paneContainers
+		} else {
+			m.focus = paneStacks
+		}
+	case "up", "k":
+		return m.move(-1)
+	case "down", "j":
+		return m.move(1)
+	}
+	return m, nil
+}
+
+func (m Model) move(delta int) (tea.Model, tea.Cmd) {
+	if m.focus == paneContainers {
+		m.table.move(delta)
+		return m, nil
+	}
+	before := m.stacks.selectedName()
+	m.stacks.move(delta)
+	if m.stacks.selectedName() == before {
+		return m, nil
+	}
+	m.table.setRows(nil) // do not show the previous stack's containers under the new name
+	m.table.sel = 0
+	return m, m.loadContainersCmd()
+}
+
+// startPoll begins a refresh cycle unless one is already running.
+func (m *Model) startPoll() tea.Cmd {
+	if m.polling {
+		return nil
+	}
+	m.polling = true
+	be := m.be
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
+		defer cancel()
+		s, err := be.Stacks(ctx)
+		return stacksMsg{stacks: s, err: err}
+	}
+}
+
+// endPoll finishes a cycle, starting another if an action landed mid-cycle.
+func (m *Model) endPoll() tea.Cmd {
+	m.polling = false
+	if m.refreshAgain {
+		m.refreshAgain = false
+		return m.startPoll()
+	}
+	return nil
+}
+
+func (m *Model) preflightCmd() tea.Cmd {
+	be := m.be
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
+		defer cancel()
+		return preflightMsg{err: be.Preflight(ctx)}
+	}
+}
+
+// loadContainersCmd loads the selected stack's containers, or returns nil
+// (and clears the table) when no stack is selected.
+func (m *Model) loadContainersCmd() tea.Cmd {
+	sel, ok := m.stacks.selected()
+	if !ok {
+		m.table.setRows(nil)
+		return nil
+	}
+	be := m.be
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
+		defer cancel()
+		rows, err := be.Containers(ctx, sel)
+		return containersMsg{stack: sel.Name, rows: rows, err: err}
+	}
+}
+
+// explainKeys returns the explainer cards for the focused item, most specific
+// first, so `?` on a paused container shows its state before the pane.
+func (m Model) explainKeys() []string {
+	if m.focus == paneStacks {
+		return []string{explain.PaneStacks, explain.PaneContainers, explain.PaneLog}
+	}
+	var keys []string
+	if c, ok := m.table.selected(); ok {
+		keys = append(keys, explain.ForState(c.State))
+		switch c.Health {
+		case "unhealthy":
+			keys = append(keys, explain.HealthUnhealthy)
+		case "starting":
+			keys = append(keys, explain.HealthStarting)
+		}
+		if c.OneOff {
+			keys = append(keys, explain.ContainerRun)
+		}
+	}
+	return append(keys, explain.PaneContainers, explain.PaneLog)
+}
+
+// Fixed chrome around the body: blank line after the banner, log title, hint bar.
+const logHeight = 4
+
+// View renders the screen.
+func (m Model) View() string {
+	if m.preflight != nil {
+		return m.errorScreen()
+	}
+	banner := theme.Banner(m.width, m.glyphs)
+	bannerH := strings.Count(banner, "\n") + 1
+
+	leftW := min(max(m.width/4, 22), 34)
+	rightW := max(m.width-leftW-1, 10)
+	// banner + gap + pane title + body + log title + log + hint bar
+	bodyH := max(m.height-bannerH-1-1-1-logHeight-1, 3)
+
+	selName := m.stacks.selectedName()
+	rightTitle := "CONTAINERS"
+	if selName != "" {
+		rightTitle += " - " + selName
+	}
+	left := lipgloss.JoinVertical(lipgloss.Left,
+		titleBar("STACKS", leftW, m.glyphs, m.focus == paneStacks),
+		m.stacks.view(leftW, bodyH, m.glyphs, m.focus == paneStacks))
+	right := lipgloss.JoinVertical(lipgloss.Left,
+		titleBar(rightTitle, rightW, m.glyphs, m.focus == paneContainers),
+		m.table.view(rightW, bodyH, m.glyphs, m.focus == paneContainers))
+
+	body := lipgloss.JoinHorizontal(lipgloss.Top, left, " ", right)
+	if m.modal != nil {
+		body = overlay(body, m.modal.view(m.width, bodyH+1, m.glyphs))
+	}
+
+	return strings.Join([]string{
+		banner,
+		"",
+		body,
+		titleBar("LOG", m.width, m.glyphs, false),
+		logView(m.log, m.width, logHeight, m.glyphs),
+		hintBar(m.hints(), m.width),
+	}, "\n")
+}
+
+// overlay replaces the top rows of base with the modal's rows. The modal is
+// drawn over the pane area, so the banner and log stay visible behind it.
+func overlay(base, top string) string {
+	bl := strings.Split(base, "\n")
+	tl := strings.Split(top, "\n")
+	for i := range tl {
+		if i < len(bl) {
+			bl[i] = tl[i]
+		}
+	}
+	return strings.Join(bl, "\n")
+}
+
+// errorScreen explains a Docker problem in plain English.
+func (m Model) errorScreen() string {
+	w := max(m.width-4, 20)
+	wrap := lipgloss.NewStyle().Width(w)
+	body := lipgloss.JoinVertical(lipgloss.Left,
+		theme.Fg(theme.Red).Bold(true).Render(m.preflight.Title),
+		"",
+		wrap.Render(theme.Fg(theme.Mint).Render(m.preflight.Help)),
+		"",
+		theme.Fg(theme.Dim).Render("r retry   q quit   (also retries automatically)"),
+	)
+	return theme.Banner(m.width, m.glyphs) + "\n\n" + lipgloss.NewStyle().PaddingLeft(2).Render(body)
+}

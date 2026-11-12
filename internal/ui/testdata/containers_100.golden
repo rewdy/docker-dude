@@ -1,0 +1,6 @@
+SERVICE               IMAGE                     STATE          PORTS                   ID          
+redis                 valkey:8-alpine           running        6380>6379               795ceedc3457 
+nginx                 nginx:alpine              running        80>80                   c12038bed57f 
+swagger-ui            swagger-ui                paused         80, 8080                2d9b0c1ceea1 
+api                   api (built)               running [run]  8898>5000               b96861903022 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 

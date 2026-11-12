@@ -1,0 +1,6 @@
+$ docker compose -p p restart redis                                      ok 1.2s
+$ docker compose -p p restart nope                                   FAILED 80ms
+  ! no such service: nope
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 

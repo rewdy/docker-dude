@@ -1,0 +1,6 @@
+SERVICE   IMAGE         STATE       
+redis     valkey:8-al…  running     
+nginx     nginx:alpine  running     
+swagger…  swagger-ui    paused      
+api       api (built)   running [ru…
+· · · · · · · · · · · · · · · · · · 

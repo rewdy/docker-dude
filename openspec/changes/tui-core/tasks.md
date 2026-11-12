@@ -22,17 +22,17 @@
 
 ## 4. Stack browser (stack-browser spec)
 
-- [ ] 4.1 Build the stacks pane: list, selection, empty-state dots, running count; verify model tests for navigation and empty state
-- [ ] 4.2 Build the containers table with columns responsive to width (container id hidden first); verify model tests at several widths
-- [ ] 4.3 Add periodic refresh plus refresh-after-action, without logging routine polls; verify tests with a fake clock and fake adapter
-- [ ] 4.4 Show the preflight error screen when Docker is unavailable; verify model test renders the plain-English message
+- [x] 4.1 Build the stacks pane: list, selection, empty-state dots, running count; verify model tests for navigation and empty state
+- [x] 4.2 Build the containers table with columns responsive to width (container id hidden first); verify model tests at several widths
+- [x] 4.3 Add periodic refresh plus refresh-after-action, without logging routine polls; verify tests with a fake clock and fake adapter
+- [x] 4.4 Show the preflight error screen when Docker is unavailable; verify model test renders the plain-English message
 
 ## 5. Command log and explainers (command-transparency spec)
 
-- [ ] 5.1 Build the command log pane (command, outcome, duration; polling excluded); verify model tests for ordering and failure styling
-- [ ] 5.2 Build the context-sensitive key hint bar; verify tests that hints change with pane focus and when a prompt is open
-- [ ] 5.3 Write explainer content for stacks, containers, states and each action (including down vs down with volumes) in `internal/explain`; verify a test that every action and state has an explainer
-- [ ] 5.4 Build the `?` overlay (open, toggle, escape); verify model tests for open/dismiss and focus restoration
+- [x] 5.1 Build the command log pane (command, outcome, duration; polling excluded); verify model tests for ordering and failure styling
+- [x] 5.2 Build the context-sensitive key hint bar; verify tests that hints change with pane focus and when a prompt is open
+- [x] 5.3 Write explainer content for stacks, containers, states and each action (including down vs down with volumes) in `internal/explain`; verify a test that every action and state has an explainer
+- [x] 5.4 Build the `?` overlay (open, toggle, escape); verify model tests for open/dismiss and focus restoration
 
 ## 6. Actions and confirmations (stack-actions spec)
 

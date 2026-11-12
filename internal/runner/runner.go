@@ -20,13 +20,18 @@ type Result struct {
 	Err      error // non-nil when the command could not start or exited non-zero
 }
 
-// CommandLine returns the argv as a copy-pasteable shell string.
-func (r Result) CommandLine() string {
+// QuotedArgs returns each argv element shell-quoted where needed.
+func (r Result) QuotedArgs() []string {
 	parts := make([]string, len(r.Args))
 	for i, a := range r.Args {
 		parts[i] = quote(a)
 	}
-	return strings.Join(parts, " ")
+	return parts
+}
+
+// CommandLine returns the argv as a copy-pasteable shell string.
+func (r Result) CommandLine() string {
+	return strings.Join(r.QuotedArgs(), " ")
 }
 
 // OK reports whether the command ran and exited 0.
