@@ -37,4 +37,4 @@ no commands run yet - actions appear here as real docker commands
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 
-↑↓ select  c re-check  i containers  tab stacks  ? explain  q quit
+↑↓ select  f make fresh  F fresh: all  c re-check  i containers  tab stacks  ? explain  q quit

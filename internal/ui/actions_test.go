@@ -23,6 +23,8 @@ type fakeActions struct {
 
 	block chan struct{}
 
+	stepResults map[string]runner.Result // keyed "kind service", e.g. "pull cache"
+
 	restart, pause, unpause, down, shell runner.Result
 	preview                              compose.Preview
 	previewRes                           runner.Result
@@ -95,6 +97,17 @@ func (f *fakeActions) ShellCommand(t compose.Target) *exec.Cmd {
 func flatten(s string) string {
 	s = strings.NewReplacer("│", " ", "╭", " ", "╮", " ", "╰", " ", "╯", " ", "─", " ").Replace(s)
 	return strings.Join(strings.Fields(s), " ")
+}
+
+func (f *fakeActions) RunStep(_ context.Context, st compose.Step) runner.Result {
+	key := st.Kind.String() + " " + st.Service
+	f.rec("step " + key)
+	r, ok := f.stepResults[key]
+	if !ok {
+		r = runner.Result{Duration: 20 * time.Millisecond}
+	}
+	r.Args = append([]string{"docker"}, st.Args...)
+	return r
 }
 
 func volTag(v bool) string {

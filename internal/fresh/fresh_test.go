@@ -435,3 +435,26 @@ func TestEveryStatusHasAnExplainer(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckerForgetDropsOnlyThatReference(t *testing.T) {
+	g := newGate()
+	close(g.release)
+	c := NewChecker(g, func() time.Time { return t0 })
+	a, b := img("a:1", digest(1)), img("b:1", digest(1))
+	c.Check(context.Background(), a)
+	c.Check(context.Background(), b)
+
+	c.Forget("a:1")
+
+	if _, ok := c.Cached(a); ok {
+		t.Fatal("a should be forgotten")
+	}
+	if _, ok := c.Cached(b); !ok {
+		t.Fatal("b must be kept")
+	}
+	c.Check(context.Background(), a)
+	if g.count("a:1") != 2 || g.count("b:1") != 1 {
+		t.Fatalf("a=%d b=%d", g.count("a:1"), g.count("b:1"))
+	}
+	c.Forget("never-seen:1") // must not panic
+}

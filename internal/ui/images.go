@@ -34,6 +34,7 @@ type UpstreamChecker interface {
 	Check(ctx context.Context, si compose.ServiceImage) compose.UpstreamResult
 	Cached(si compose.ServiceImage) (compose.UpstreamResult, bool)
 	Reset()
+	Forget(ref string)
 }
 
 var _ UpstreamChecker = (*fresh.Checker)(nil)

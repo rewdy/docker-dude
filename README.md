@@ -41,6 +41,8 @@ Every action runs a real `docker compose` command and shows it in the log at the
 | `s` | open a shell in the selected container (`exit` returns here) |
 | `i` | switch the right pane between containers and **images** |
 | `c` | (images view) re-check every image against its registry |
+| `f` | make the selected service fresh: fetch a current image, then recreate its container |
+| `F` | make every service of the stack fresh |
 | `?` | explain the focused item; `left`/`right` browse cards |
 | `esc` | close an overlay |
 | `q` / `ctrl+c` | quit |
@@ -92,6 +94,24 @@ Press `i` to see the image each service runs: how old it is, and whether a newer
 Age is time since the image was created. With no registry answer, images older than 60 days are shown in amber. Press `?` on a row for a plain-English reason and the exact command that fixes it.
 
 Registry checks use `docker buildx imagetools inspect`, which only reads. They run in the background (at most four at once), are cached for ten minutes, and never appear in the command log. If a compose file uses a variable that is not set where docker-dude was started, the view says which one and why it matters.
+
+## Making images fresh
+
+`f` (one service) and `F` (the whole stack) bring images up to date. Nothing runs until you have seen the exact commands and pressed `y`.
+
+| Service kind | Commands, in order |
+|---|---|
+| pulled (`image:`) | `docker compose ... pull SERVICE`, then `docker compose ... up -d --no-deps SERVICE` |
+| built (`build:`) | `docker compose ... build --pull SERVICE`, then `docker compose ... up -d --no-deps SERVICE` |
+
+`...` stands for `-p STACK -f FILE... --project-directory DIR`, so the commands work from any directory. For several services all pulls and builds run first and the recreates last, so a failed pull never leaves the stack half updated.
+
+- **`t`** in the plan adds `--no-cache` to every build (offered only when the plan builds something).
+- **Dependencies are not restarted** (`--no-deps`). A recreated container is briefly down; volumes are kept.
+- **Stopped services** get their image fetched but are not started.
+- **Stops at the first failure.** A failed pull or build leaves the existing container running.
+- **Refused with an unset variable.** If a compose file uses a variable that is not set where docker-dude was started, nothing is pulled, built or recreated, and the message names the variable.
+- Pulls and builds may take many minutes; the interface stays usable and the status line names the current step.
 
 ## Layout
 

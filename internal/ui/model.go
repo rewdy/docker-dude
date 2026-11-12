@@ -115,6 +115,8 @@ type Model struct {
 	imgSrc       ImageSource     // nil disables the images view
 	checker      UpstreamChecker // nil disables upstream checks
 
+	running runState // a make-fresh plan in flight; blocks other actions
+
 	act       Actions // nil disables action keys
 	busy      int     // commands in flight; the UI stays responsive while > 0
 	busyLabel string
@@ -214,6 +216,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case envMsg:
 		return m.onEnv(msg)
 
+	case freshPrepMsg:
+		return m.onFreshPrep(msg)
+
+	case startPlanMsg:
+		return m.startPlan(msg)
+
+	case stepDoneMsg:
+		return m.onStepDone(msg)
+
 	case previewMsg:
 		return m.onPreview(msg)
 
@@ -256,6 +267,10 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m.recheck()
 		}
 		return m, nil
+	case "f":
+		return m.freshKey(false)
+	case "F":
+		return m.freshKey(true)
 	case "r":
 		if m.mode == modeImages {
 			return m.warn(imagesActionMsg), nil
@@ -459,6 +474,8 @@ func (m Model) statusLine() string {
 		color = theme.Cyan
 	case isErr:
 		color = theme.Red
+	case m.notice.good:
+		color = theme.Green
 	}
 	return theme.Fg(color).Render(ansi.Truncate(text, m.width, "…"))
 }

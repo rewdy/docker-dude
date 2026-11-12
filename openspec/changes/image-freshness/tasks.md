@@ -27,12 +27,12 @@
 
 ## 4. Make fresh
 
-- [ ] 4.1 Implement plan construction (pull or build per service, optional `--no-cache`, `up -d --no-deps` only for running or paused services, whole-stack and single-service) as pure functions; verify argv tests for pulled, built, mixed, stopped-service and no-cache plans
-- [ ] 4.2 Add a runner path with a 30 minute timeout and sequential execution that stops at the first failure and reports completed and failed steps; verify tests with a fake executor for success, pull failure (no recreate), build failure, and context timeout
-- [ ] 4.3 Build the plan modal (exact commands, interruption and volumes-kept notes, no-cache toggle only when a build is present, single-key confirm); verify golden output and model tests for confirm, cancel and the toggle changing every build command
-- [ ] 4.4 Refuse to start when the environment check fails, naming the variable, and refuse one-off containers with the existing explanation; verify model tests that no state-changing command is run in either case
-- [ ] 4.5 Show per-step progress on the status line, log every command, refresh and re-check the affected services afterwards, and surface failures with the existing plain-English summary; verify model tests for progress text, log contents, post-refresh status "current", and a failed step
-- [ ] 4.6 Document make fresh in the README with the exact commands it runs; verify the documented commands match the plan tests
+- [x] 4.1 Implement plan construction (pull or build per service, optional `--no-cache`, `up -d --no-deps` only for running or paused services, whole-stack and single-service) as pure functions; verify argv tests for pulled, built, mixed, stopped-service and no-cache plans
+- [x] 4.2 Add a runner path with a 30 minute timeout and sequential execution that stops at the first failure and reports completed and failed steps; verify tests with a fake executor for success, pull failure (no recreate), build failure, and context timeout
+- [x] 4.3 Build the plan modal (exact commands, interruption and volumes-kept notes, no-cache toggle only when a build is present, single-key confirm); verify golden output and model tests for confirm, cancel and the toggle changing every build command
+- [x] 4.4 Refuse to start when the environment check fails, naming the variable, and refuse one-off containers with the existing explanation; verify model tests that no state-changing command is run in either case
+- [x] 4.5 Show per-step progress on the status line, log every command, refresh and re-check the affected services afterwards, and surface failures with the existing plain-English summary; verify model tests for progress text, log contents, post-refresh status "current", and a failed step
+- [x] 4.6 Document make fresh in the README with the exact commands it runs; verify the documented commands match the plan tests
 
 ## 5. Fresh-start wizard
 

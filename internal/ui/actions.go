@@ -29,6 +29,8 @@ type Actions interface {
 	Down(ctx context.Context, stack string, withVolumes bool) runner.Result
 	ShellCheck(ctx context.Context, t compose.Target) runner.Result
 	ShellCommand(t compose.Target) *exec.Cmd
+	// RunStep runs one step of a make-fresh plan under the long plan timeout.
+	RunStep(ctx context.Context, st compose.Step) runner.Result
 }
 
 // ComposeActions implements Actions with the docker compose CLI.
@@ -53,6 +55,9 @@ func (a ComposeActions) ShellCheck(ctx context.Context, t compose.Target) runner
 	return compose.ShellCheck(ctx, a.Ex, t)
 }
 func (a ComposeActions) ShellCommand(t compose.Target) *exec.Cmd { return compose.ShellCommand(t) }
+func (a ComposeActions) RunStep(ctx context.Context, st compose.Step) runner.Result {
+	return compose.RunStep(ctx, a.Ex, st)
+}
 
 // WithActions returns the model wired to an action runner.
 func (m Model) WithActions(a Actions) Model {
@@ -83,6 +88,7 @@ type (
 type notice struct {
 	text  string
 	isErr bool
+	good  bool // a completed action: shown in the success style
 }
 
 func (m Model) warn(text string) Model {
@@ -150,6 +156,8 @@ func (m Model) guard(s selection, ok bool) string {
 		return "Actions are unavailable."
 	case !ok:
 		return "Select a stack first."
+	case m.running.active:
+		return busyPlanMsg
 	case s.container != nil && s.container.OneOff:
 		return oneOffMsg
 	}
@@ -197,6 +205,8 @@ func (m Model) downKey(withVolumes bool) (Model, tea.Cmd) {
 		return m.warn("Actions are unavailable."), nil
 	case !ok:
 		return m.warn("Select a stack first."), nil
+	case m.running.active:
+		return m.warn(busyPlanMsg), nil
 	}
 	act := m.act
 	m.busy++
@@ -252,6 +262,8 @@ func (m Model) shellKey() (Model, tea.Cmd) {
 		return m.warn("Actions are unavailable."), nil
 	case !ok:
 		return m.warn("Select a stack first."), nil
+	case m.running.active:
+		return m.warn(busyPlanMsg), nil
 	case s.container == nil:
 		return m.warn("Press tab and pick a container to open a shell in."), nil
 	case s.container.OneOff:

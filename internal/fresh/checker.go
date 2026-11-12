@@ -81,6 +81,14 @@ func (c *Checker) Cached(si compose.ServiceImage) (compose.UpstreamResult, bool)
 	return compose.Compare(e.m, si), true
 }
 
+// Forget discards the held answer for one reference, so the next check asks the
+// registry again. Used after an image is refreshed.
+func (c *Checker) Forget(ref string) {
+	c.mu.Lock()
+	delete(c.cache, ref)
+	c.mu.Unlock()
+}
+
 // Reset discards every held answer, so the next check asks the registry again.
 func (c *Checker) Reset() {
 	c.mu.Lock()

@@ -19,6 +19,7 @@ type fakeImages struct {
 	list   map[string][]compose.ServiceImage
 	env    map[string]compose.EnvProblem
 	err    error
+	envErr error
 	nImg   int
 	nEnv   int
 	stacks []string // stacks asked about, in order
@@ -36,7 +37,7 @@ func (f *fakeImages) Env(_ context.Context, s compose.Stack) (compose.EnvProblem
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.nEnv++
-	return f.env[s.Name], nil
+	return f.env[s.Name], f.envErr
 }
 
 // fakeChecker answers from a map keyed by reference and counts requests.
@@ -46,6 +47,8 @@ type fakeChecker struct {
 	cache   map[string]compose.UpstreamResult
 	calls   map[string]int
 	resets  int
+
+	forgotten []string
 }
 
 func newFakeChecker(a map[string]compose.UpstreamResult) *fakeChecker {
@@ -76,6 +79,13 @@ func (c *fakeChecker) Reset() {
 	defer c.mu.Unlock()
 	c.cache = map[string]compose.UpstreamResult{}
 	c.resets++
+}
+
+func (c *fakeChecker) Forget(ref string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.cache, ref)
+	c.forgotten = append(c.forgotten, ref)
 }
 
 func (c *fakeChecker) total() int {
