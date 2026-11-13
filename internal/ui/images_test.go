@@ -197,7 +197,7 @@ func TestImagesViewHintsAndNoActionKeys(t *testing.T) {
 	m = run(t, m, key("i"))
 
 	keys := strings.Join(hintKeys(m), " ")
-	for _, k := range []string{"c", "i", "tab", "?", "q"} {
+	for _, k := range []string{"c", "i", "enter", "?", "q"} {
 		if !strings.Contains(" "+keys+" ", " "+k+" ") {
 			t.Errorf("images hints missing %q: %s", k, keys)
 		}

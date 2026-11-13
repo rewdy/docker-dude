@@ -21,4 +21,4 @@ no commands run yet - actions appear here as real docker commands
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 Nothing was changed. Variable GITLAB_DEPENDENCY_PROXY is not set: pulls, builds…
-↑↓ select  f make fresh  F fresh: all  c re-check  ? explain  q quit
+↑↓ select stack  f make fresh  F fresh: all  W fresh start  ? explain  q quit

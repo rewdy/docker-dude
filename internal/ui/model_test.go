@@ -426,3 +426,96 @@ func TestViewFitsTerminal(t *testing.T) {
 }
 
 func stripANSI(s string) string { return ansiRE.ReplaceAllString(s, "") }
+
+func TestEnterStepsIntoContainersAndEscStepsBack(t *testing.T) {
+	m, _ := boot(t, newBackend())
+	if m.focus != paneStacks {
+		t.Fatal("the app starts on the stacks")
+	}
+	m = run(t, m, key("enter"))
+	if m.focus != paneContainers {
+		t.Fatal("enter on a stack moves into its containers")
+	}
+	m = run(t, m, key("down"))
+	if c, _ := m.table.selected(); c.Service != "nginx" {
+		t.Fatalf("navigation now moves containers: %q", c.Service)
+	}
+	m = run(t, m, key("enter"))
+	if m.focus != paneContainers {
+		t.Fatal("enter inside the list must not leave it")
+	}
+	m = run(t, m, key("esc"))
+	if m.focus != paneStacks {
+		t.Fatal("esc goes back to the stacks")
+	}
+	if c, _ := m.table.selected(); c.Service != "nginx" {
+		t.Fatalf("stepping out keeps the container selection: %q", c.Service)
+	}
+	m = run(t, m, key("esc"))
+	if m.focus != paneStacks || m.modal != nil {
+		t.Fatal("esc on the stacks is harmless")
+	}
+}
+
+func TestEnterWithNoStackDoesNothing(t *testing.T) {
+	be := newBackend()
+	be.stacks = nil
+	m, _ := boot(t, be)
+	m = run(t, m, key("enter"))
+	if m.focus != paneStacks {
+		t.Fatal("there is nothing to step into")
+	}
+}
+
+func TestTabStillTogglesPanes(t *testing.T) {
+	m, _ := boot(t, newBackend())
+	m = run(t, m, key("tab"))
+	if m.focus != paneContainers {
+		t.Fatal("tab still works")
+	}
+	m = run(t, m, key("tab"))
+	if m.focus != paneStacks {
+		t.Fatal("tab toggles back")
+	}
+}
+
+func TestEscStillClosesAnOverlayInsteadOfChangingFocus(t *testing.T) {
+	m, _ := boot(t, newBackend())
+	m = run(t, m, key("enter"))
+	m = run(t, m, key("?"))
+	m = run(t, m, key("esc"))
+	if m.modal != nil {
+		t.Fatal("esc closes the explainer")
+	}
+	if m.focus != paneContainers {
+		t.Fatal("closing an overlay must not also step out of the list")
+	}
+}
+
+func TestEnterAndEscWorkInTheImagesView(t *testing.T) {
+	m, _, _ := withImages(t)
+	m = run(t, m, key("i"))
+	m = run(t, m, key("enter"))
+	if m.focus != paneContainers || m.mode != modeImages {
+		t.Fatalf("focus=%v mode=%v", m.focus, m.mode)
+	}
+	m = run(t, m, key("down"))
+	if m.images.sel != 1 {
+		t.Fatalf("the images table is what moves: %d", m.images.sel)
+	}
+	m = run(t, m, key("esc"))
+	if m.focus != paneStacks || m.mode != modeImages {
+		t.Fatal("esc steps back without leaving the images view")
+	}
+}
+
+func TestHintsAdvertiseEnterAndEsc(t *testing.T) {
+	m, _ := boot(t, newBackend())
+	if got := strings.Join(hintKeys(m), " "); !strings.Contains(" "+got+" ", " enter ") || strings.Contains(" "+got+" ", " tab ") {
+		t.Fatalf("stacks pane hints: %s", got)
+	}
+	m = run(t, m, key("enter"))
+	if got := strings.Join(hintKeys(m), " "); !strings.Contains(" "+got+" ", " esc ") {
+		t.Fatalf("list hints: %s", got)
+	}
+}

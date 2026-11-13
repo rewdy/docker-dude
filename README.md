@@ -24,7 +24,7 @@ make build        # writes bin/docker-dude
 
 ## Usage
 
-The left pane lists every compose stack. The right pane lists the selected stack's containers: service, image, state, ports and container id. Press `tab` to move between panes.
+The left pane lists every compose stack. The right pane lists the selected stack's containers: service, image, state, ports and container id. Press `enter` on a stack to move into its list and `esc` to go back.
 
 Every action runs a real `docker compose` command and shows it in the log at the bottom, exactly as you could type it. Press `?` on anything for a plain-English explanation.
 
@@ -33,7 +33,9 @@ Every action runs a real `docker compose` command and shows it in the log at the
 | Key | Action |
 |---|---|
 | `up`/`down`, `j`/`k` | move selection |
-| `tab` | switch between stacks and containers |
+| `enter` | on a stack: move into its containers (or images) |
+| `esc` | go back to the stacks |
+| `tab` | toggle between the two panes (same as enter / esc) |
 | `r` | restart the stack, or the selected container |
 | `p` | pause, or unpause if already paused |
 | `d` | down: preview what will be removed, then press `y` |

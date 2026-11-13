@@ -21,4 +21,4 @@ $ docker compose -p vylor-chat-api -f /w/api/compose.yml \            FAILED 0ms
   ! pull access denied
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 Stopped at "pulling redis", container untouched, 1 step(s) not run. Docker repo…
-↑↓ select  f make fresh  F fresh: all  c re-check  ? explain  q quit
+↑↓ select  f make fresh  F fresh: all  W fresh start  ? explain  q quit

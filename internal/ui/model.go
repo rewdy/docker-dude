@@ -304,7 +304,15 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m.warn(imagesActionMsg), nil
 		}
 		return m.shellKey()
-	case "tab":
+	case "enter":
+		// Step into the selected stack's list. Nothing to step into without one.
+		if m.focus == paneStacks && m.stacks.selectedName() != "" {
+			m.focus = paneContainers
+		}
+	case "esc":
+		// Step back out to the stacks. Harmless when already there.
+		m.focus = paneStacks
+	case "tab": // kept as a toggle for anyone used to it
 		if m.focus == paneStacks {
 			m.focus = paneContainers
 		} else {

@@ -62,10 +62,15 @@ func (m Model) hints() []hint {
 		return []hint{{"r", "retry"}, {"q", "quit"}}
 	}
 	if m.mode == modeImages {
-		return []hint{{"↑↓", "select"}, {"f", "make fresh"}, {"F", "fresh: all"}, {"c", "re-check"}, {"i", "containers"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
+		move := hint{"enter", "images"} // on the stacks: step into the list
+		sel := "select stack"
+		if m.focus == paneContainers {
+			move, sel = hint{"esc", "stacks"}, "select"
+		}
+		return []hint{{"↑↓", sel}, {"f", "make fresh"}, {"F", "fresh: all"}, {"W", "fresh start"}, {"c", "re-check"}, {"i", "containers"}, move, {"?", "explain"}, {"q", "quit"}}
 	}
 	if m.focus == paneStacks {
-		return []hint{{"↑↓", "select stack"}, {"i", "images"}, {"F", "make fresh"}, {"W", "fresh start"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"tab", "containers"}, {"?", "explain"}, {"q", "quit"}}
+		return []hint{{"↑↓", "select stack"}, {"i", "images"}, {"F", "make fresh"}, {"W", "fresh start"}, {"r", "restart"}, {"p", "pause"}, {"d", "down"}, {"D", "down+volumes"}, {"enter", "containers"}, {"?", "explain"}, {"q", "quit"}}
 	}
-	return []hint{{"↑↓", "select container"}, {"i", "images"}, {"f", "make fresh"}, {"r", "restart"}, {"p", "pause"}, {"s", "shell"}, {"tab", "stacks"}, {"?", "explain"}, {"q", "quit"}}
+	return []hint{{"↑↓", "select container"}, {"i", "images"}, {"f", "make fresh"}, {"r", "restart"}, {"p", "pause"}, {"s", "shell"}, {"esc", "stacks"}, {"?", "explain"}, {"q", "quit"}}
 }

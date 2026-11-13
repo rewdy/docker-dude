@@ -37,4 +37,4 @@ $ docker compose -p vylor-chat-api -f /w/api/compose.yml --project-directory /w/
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 Stopped at "pulling redis", container untouched, 1 step(s) not run. Docker reported an error. The exact output is below.
-↑↓ select  f make fresh  F fresh: all  c re-check  i containers  tab stacks  ? explain  q quit
+↑↓ select  f make fresh  F fresh: all  W fresh start  c re-check  i containers  esc stacks  ? explain  q quit
