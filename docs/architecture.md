@@ -69,3 +69,22 @@ Each statement below was observed against the real CLI; the fixtures are in `int
 - A command inside an explainer card is wrapped between words with a `\` continuation, never mid-flag, so it can still be pasted. Cards taller than the room scroll and mark the end, rather than cropping the fix command.
 - The status line is one row and is cut at the right edge, so refusals and failures state the outcome first ("Nothing was changed.") and the cause after.
 - Destructive prompts and the interruption notes are pinned: only the command list shrinks on a short terminal. Below 17 rows the full banner collapses to a one-line title so the screen never scrolls.
+
+## Volumes
+
+Each statement below was observed against the real CLI; fixtures are in `internal/compose/testdata`.
+
+- **`docker system df -v` is the only source of per-volume size and link count** (`df_volumes.json`). `docker volume ls` prints `N/A` for both (`volume_ls.ndjson`), so it can give names and labels but no sizes. If `df -v` fails, the list falls back to `volume ls` with every size unknown, and usage comes from the `dangling` filter.
+- **`volume ls` has no creation date.** One `docker volume inspect` over all names returns `CreatedAt` for every volume (`volume_inspect.json`). A failing or unparseable date leaves the age unknown and never fails the list.
+- **A stopped container still counts as a user.** `Links` is 1 for a volume held only by a stopped container, it is absent from `volume ls -f dangling=true` (`volume_ls_dangling.txt`), and `volume rm` refuses it with `volume is in use` (`rm_stderr.txt`). "In use" therefore means "Docker will refuse to delete it".
+- **The compose project label is the only owner signal.** Volumes without it have no owner, and Docker cannot say who made them.
+- **Anonymous volumes have 64-character hexadecimal names.**
+- **A volume's files are not readable from the host** (Docker Desktop keeps them in a VM), so peek runs `docker run --rm --network none -v NAME:/v:ro HELPER du -ak -d1`. The mount is read-only, so it works on a volume a running container is using (`peek_data.txt`, `peek_empty.txt`, `peek_odd_names.txt` for names with spaces and dotfiles). The helper is an image already on the machine; the app never pulls one.
+- **`docker run -v NAME` silently creates a volume that does not exist.** Found by the live test: peeking at a missing volume reported it as empty and left a new volume behind. Peek therefore checks the volume exists first.
+- **`volume rm a b c` continues past a failure**: it prints each removed name on stdout, each failure on stderr, and exits 1 (`rm_stdout.txt`, `rm_stderr.txt`). The app instead removes one volume per command so every command is logged and each failure is attributed.
+- **`volume prune` deletes whatever is unused at that moment**, which can differ from what the user saw, so it is never used.
+- **Usage is re-read immediately before deleting.** A volume that gained a container since it was marked is skipped and named; Docker's own refusal is reported as a skip, not a failure.
+
+### Opt-in test against real volumes
+
+`DD_E2E_VOLUMES=ddv-live-data,ddv-live-used,ddv-live-empty go test ./internal/compose -run VolumesLive` lists, peeks and removes throwaway volumes. Every name must start with `ddv-` or the test stops, so it cannot touch a real volume.

@@ -1,0 +1,4 @@
+20	.
+8	./dir with space
+4	./my file.txt
+4	./.hidden

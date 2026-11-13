@@ -1,0 +1,64 @@
+[
+    {
+        "CreatedAt": "2026-11-13T16:02:37Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.project": "ddv-proj",
+            "com.docker.compose.volume": "data"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/ddv-proj_data/_data",
+        "Name": "ddv-proj_data",
+        "Options": null,
+        "Scope": "local"
+    },
+    {
+        "CreatedAt": "2026-11-13T16:02:48Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.project": "ddv-proj",
+            "com.docker.compose.volume": "empty"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/ddv-proj_empty/_data",
+        "Name": "ddv-proj_empty",
+        "Options": null,
+        "Scope": "local"
+    },
+    {
+        "CreatedAt": "2026-11-13T16:02:48Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/ddv-unlabelled/_data",
+        "Name": "ddv-unlabelled",
+        "Options": null,
+        "Scope": "local"
+    },
+    {
+        "CreatedAt": "2026-11-13T16:02:37Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/ac35c405c1eb6b78b36b331c43ec2dbeea33dcf468d4bbf8d4b14e87f5f18861/_data",
+        "Name": "ac35c405c1eb6b78b36b331c43ec2dbeea33dcf468d4bbf8d4b14e87f5f18861",
+        "Options": null,
+        "Scope": "local"
+    },
+    {
+        "CreatedAt": "2026-11-13T16:02:37Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.project": "ddv-live"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/ddv-live_db/_data",
+        "Name": "ddv-live_db",
+        "Options": null,
+        "Scope": "local"
+    },
+    {
+        "CreatedAt": "2026-11-13T16:02:37Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/ddv-stopped/_data",
+        "Name": "ddv-stopped",
+        "Options": null,
+        "Scope": "local"
+    }
+]
