@@ -268,7 +268,7 @@ func (c *volumeConfirm) view(width, height int, _ theme.Glyphs) string {
 	}
 	head := []string{
 		theme.Fg(accent).Bold(true).Render(title),
-		theme.Fg(theme.Mint).Render(truncate("This frees "+c.total().Human()+" and cannot be undone.", inner)),
+		theme.Fg(theme.Mint).Render("This frees " + c.total().Human() + " and cannot be undone."),
 		"",
 	}
 
@@ -292,8 +292,8 @@ func (c *volumeConfirm) view(width, height int, _ theme.Glyphs) string {
 
 	var tail []string
 	if stacks := downStacks(c.rows); len(stacks) > 0 {
-		tail = append(tail, "", theme.Fg(theme.Amber).Render(truncate(
-			"Belongs to a stack that is down: "+strings.Join(stacks, ", ")+". Starting it again will begin empty.", inner+boxW)))
+		tail = append(tail, "", theme.Fg(theme.Amber).Render(
+			"Belongs to a stack that is down: "+strings.Join(stacks, ", ")+". Starting it again will begin empty."))
 	}
 	tail = append(tail, "")
 	switch c.tier {
@@ -312,7 +312,7 @@ func (c *volumeConfirm) view(width, height int, _ theme.Glyphs) string {
 		tail = append(tail, theme.Fg(theme.Red).Render("That doesn't match. Nothing was deleted."))
 	}
 
-	rows := fitRows(head, list, tail, height-2)
+	rows := fitRowsW(head, list, tail, inner, height-2)
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(accent)).

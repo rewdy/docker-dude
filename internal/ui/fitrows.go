@@ -49,3 +49,19 @@ func concat(parts ...[]string) []string {
 	}
 	return out
 }
+
+// fitRowsW is fitRows for rows that may be wider than the box. Each row is first
+// wrapped to width, so one element is one physical line and the row budget is
+// exact. Without that, lipgloss wraps a long row inside the box afterwards, the
+// box grows past the room it was given, and what falls off the bottom is the
+// prompt. head and tail are wrapped too, so a long warning is never truncated.
+func fitRowsW(head, flex, tail []string, width, room int) []string {
+	wrap := func(in []string) []string {
+		var out []string
+		for _, r := range in {
+			out = append(out, wrapLines(r, width)...)
+		}
+		return out
+	}
+	return fitRows(wrap(head), wrap(flex), wrap(tail), room)
+}

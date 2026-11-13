@@ -35,6 +35,6 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Add full-screen golden tests for the volumes list, filtered list, peek, each confirmation tier and the result card at 80x24 and 120x40, and extend the fit-every-state test to them at all supported sizes; verify no line exceeds the terminal and the background stays fully painted
+- [x] 5.1 Add full-screen golden tests for the volumes list, filtered list, peek, each confirmation tier and the result card at 80x24 and 120x40, and extend the fit-every-state test to them at all supported sizes; verify no line exceeds the terminal and the background stays fully painted
 - [ ] 5.2 Run end to end against throwaway volumes (empty, with data, in use by a container, anonymous, one owned by a stack that is down): view, filter, peek, mark, delete with each tier and wrong answers, and bulk delete with one in use; verify with the opt-in E2E test and a pty drive, touching no other volume
 - [ ] 5.3 Confirm against the real machine read-only that the list matches `docker volume ls` and `df -v` (names, sizes, in-use counts) and that nothing is deleted; verify by driving the binary and comparing, then pressing no delete key

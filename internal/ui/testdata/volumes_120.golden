@@ -1,4 +1,4 @@
-8 volume(s), 2.8GB+ (1 unknown), 2.8GB+ (1 unknown) unused                                                              
+8 volume(s), 2.8GB+ (1 unknown), all unused                                                                             
   VOLUME                                     STATUS                 SIZE     OWNER                                  AGE 
   fabric3-workspace                          unused                 1.9GB    -                                      70d 
   vscode                                     unused                 737MB    -                                      78d

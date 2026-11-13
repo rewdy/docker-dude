@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Delete 1 volume?                                                           │
+│ This frees 737MB and cannot be undone.                                     │
+│                                                                            │
+│   vscode  737MB                                                            │
+│                                                                            │
+│ This volume holds data. Type its name "vscode" to confirm:                 │
+│ > wrong_                                                                   │
+│ That doesn't match. Nothing was deleted.                                   │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·    vscode        unused                 737MB    -        
+· · · · · · · · · · ·    litellm_pos…  unused, stack is down  69MB     litellm  
+· · · · · · · · · · ·    (anon) aaaa…  unused                 66MB     -        
+· · · · · · · · · · ·    web_cache     in use                 48MB     web      
+· · · · · · · · · · ·    (anon) bbbb…  unused                 0B       -        
+· · · · · · · · · · ·    web_empty     unused, stack is down  0B       web      
+· · · · · · · · · · ·    mystery       unused                 unknown  -        
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+no commands run yet - actions appear here as real docker commands
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+enter confirm  ctrl+u clear  esc cancel

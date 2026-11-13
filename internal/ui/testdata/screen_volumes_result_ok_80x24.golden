@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Deleted 1 volume(s)                                                        │
+│                                                                            │
+│ Space freed: 0B                                                            │
+│                                                                            │
+│ Removed:                                                                   │
+│   web_empty  0B                                                            │
+╰────────────────────────────────────────────────────────────────────────────╯
+  other-stack     2 up   VOLUME        STATUS                 SIZE     OWNER    
+  stopped-one     0 up   fabric3-wor…  unused                 1.9GB    -        
+· · · · · · · · · · ·    vscode        unused                 737MB    -        
+· · · · · · · · · · ·    litellm_pos…  unused, stack is down  69MB     litellm  
+· · · · · · · · · · ·    (anon) aaaa…  unused                 66MB     -        
+· · · · · · · · · · ·    web_cache     in use                 48MB     web      
+· · · · · · · · · · ·    (anon) bbbb…  unused                 0B       -        
+· · · · · · · · · · ·    web_empty     unused, stack is down  0B       web      
+· · · · · · · · · · ·    mystery       unused                 unknown  -        
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+$ docker volume rm web_empty                                              ok 0ms
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+esc close

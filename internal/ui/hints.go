@@ -69,7 +69,9 @@ func (m Model) hints() []hint {
 		}
 		peek := []hint{}
 		if m.focus == paneContainers {
-			peek = []hint{{"p", "peek"}, {"space", "mark"}, {"a", "mark unused"}, {"x", "clear"}, {"d", "delete"}}
+			// d comes right after the cursor keys: it is the point of marking, so it
+			// must survive a narrow hint bar, which drops from the end.
+			peek = []hint{{"d", "delete"}, {"space", "mark"}, {"p", "peek"}, {"a", "mark unused"}, {"x", "clear"}}
 		}
 		out := append([]hint{{"↑↓", sel}}, peek...)
 		return append(out, hint{"f", "filter"}, hint{"o", "sort"}, hint{"v", "back"}, move, hint{"?", "explain"}, hint{"q", "quit"})

@@ -241,12 +241,22 @@ func (t *volumeTable) title() string {
 }
 
 // summary is the line under the header: counts and totals for the listed rows.
+// When every listed volume is unused the two totals are the same number, so it is
+// said once; repeating it only costs room that the "N marked" count needs.
 func (t *volumeTable) summary() string {
 	rows := t.rows()
 	all, unused := t.summarise()
-	s := fmt.Sprintf("%d volume(s), %s, %s unused", len(rows), all.Human(), unused.Human())
+	s := fmt.Sprintf("%d volume(s), %s", len(rows), all.Human())
+	// The same figure twice is noise, so compare what is shown, not the struct:
+	// Summarise counts unknown sizes separately for each total.
+	switch {
+	case unused.Human() == all.Human():
+		s += ", all unused"
+	default:
+		s += ", " + unused.Human() + " unused"
+	}
 	if n := len(t.marked); n > 0 {
-		s += fmt.Sprintf(" | %d marked", n)
+		s = fmt.Sprintf("%d marked | ", n) + s // the count the user acts on comes first
 	}
 	return s
 }
@@ -324,27 +334,68 @@ func (t *volumeTable) layout(width int, rows []volRow) (cols []volColumn, widths
 	}
 	cols = append(cols, volColumns...)
 	avail := max(width-markW, 1)
-	for len(cols) > 2 {
-		need := gap * (len(cols) - 1)
-		for _, c := range cols {
+	fits := func(cs []volColumn) bool {
+		need := gap * (len(cs) - 1)
+		for _, c := range cs {
 			need += natural(c)
 		}
-		if need <= avail {
-			break
-		}
+		return need <= avail
+	}
+	// Drop AGE, then OWNER, then SIZE, until what is left fits. STATUS and VOLUME
+	// are the point of the view, so they are the last two standing.
+	for len(cols) > 2 && !fits(cols) {
 		cols = cols[:len(cols)-1]
 	}
+
 	widths = make([]int, len(cols))
-	used := gap * (len(cols) - 1)
-	flexN := 0
 	for i, c := range cols {
 		widths[i] = natural(c)
-		used += widths[i]
+	}
+	// Even VOLUME and STATUS may not fit a very narrow pane. The row must still
+	// never be wider than the pane, so the name (the flex column) gives way first,
+	// down to a floor, and only then does STATUS get cut. A truncated STATUS ends
+	// in an ellipsis; a row that spills off the screen is much worse.
+	total := func() int {
+		n := gap * (len(cols) - 1)
+		for _, w := range widths {
+			n += w
+		}
+		return n
+	}
+	const nameFloor, statusFloor = 6, 4
+	// shrink takes up to `by` columns off column i, down to floor, and reports how
+	// many it actually took, so a loop built on it can tell when it has run dry.
+	shrink := func(i, floor, by int) int {
+		take := min(by, widths[i]-floor)
+		if take <= 0 {
+			return 0
+		}
+		widths[i] -= take
+		return take
+	}
+	for over := total() - avail; over > 0; over = total() - avail {
+		switch {
+		case shrink(0, nameFloor, over) > 0: // VOLUME first, down to a readable floor
+		case len(cols) > 1 && shrink(1, statusFloor, over) > 0: // then STATUS
+		case shrink(0, 1, over) > 0: // then VOLUME below its floor
+		default:
+			// Nothing left to take. Drop the last column outright; with a single
+			// column left, stop: the pane is narrower than any useful row, and
+			// fit() clips the line to the pane anyway.
+			if len(cols) <= 1 {
+				return cols, widths
+			}
+			cols, widths = cols[:len(cols)-1], widths[:len(widths)-1]
+		}
+	}
+	// Spare room goes to the flex columns.
+	flexN := 0
+	for _, c := range cols {
 		if c.flex {
 			flexN++
 		}
 	}
-	if extra := max(avail-used, 0); flexN > 0 {
+	if extra := avail - total(); extra > 0 && flexN > 0 {
 		for i, c := range cols {
 			if c.flex {
 				widths[i] += extra / flexN

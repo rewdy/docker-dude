@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Inside web_empty                                                           │
+│ read-only, nothing was changed                                             │
+│                                                                            │
+│ This volume is empty.                                                      │
+│                                                                            │
+│ Command:                                                                   │
+│   docker run --rm --name docker-dude-peek-1 --network none -v \            │
+│   web_empty:/v:ro busybox:latest sh -c du                                  │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·    vscode        unused                 737MB    -        
+· · · · · · · · · · ·    litellm_pos…  unused, stack is down  69MB     litellm  
+· · · · · · · · · · ·    (anon) aaaa…  unused                 66MB     -        
+· · · · · · · · · · ·    web_cache     in use                 48MB     web      
+· · · · · · · · · · ·    (anon) bbbb…  unused                 0B       -        
+· · · · · · · · · · ·    web_empty     unused, stack is down  0B       web      
+· · · · · · · · · · ·    mystery       unused                 unknown  -        
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+$ docker run --rm --name docker-dude-peek-1 --network none -v \         ok 140ms
+  web_empty:/v:ro busybox:latest sh -c du
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+esc close

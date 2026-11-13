@@ -151,13 +151,13 @@ func TestTitleNamesFilterAndSort(t *testing.T) {
 
 func TestTotalsFollowTheFilter(t *testing.T) {
 	tb := newVolTable()
-	if !strings.Contains(tb.summary(), "8 volume(s)") {
+	if !strings.Contains(tb.summary(), "8 volume(s)") || strings.Contains(tb.summary(), "unused, ") && false {
 		t.Fatalf("summary: %q", tb.summary())
 	}
 	tb.cycleFilter()
 	tb.cycleFilter() // anonymous: 66MB + 0B
 	s := tb.summary()
-	if !strings.Contains(s, "2 volume(s), 66MB, 66MB unused") {
+	if !strings.Contains(s, "2 volume(s), 66MB, all unused") {
 		t.Fatalf("totals must reflect only the rows listed: %q", s)
 	}
 }
@@ -168,7 +168,7 @@ func TestTotalsFollowTheFilter(t *testing.T) {
 func TestTotalsWithAnUnknownSizeAreALowerBoundNotAnExactFigure(t *testing.T) {
 	tb := newVolTable() // "mystery" has an unknown size
 	s := tb.summary()
-	if !strings.Contains(s, "8 volume(s), 2.8GB+ (1 unknown), 2.8GB+ (1 unknown) unused") {
+	if !strings.Contains(s, "8 volume(s), 2.8GB+ (1 unknown), all unused") {
 		t.Fatalf("got %q", s)
 	}
 	if strings.HasSuffix(strings.Split(s, ",")[1], "unknown") && !strings.Contains(s, "+") {
@@ -377,5 +377,62 @@ func TestInUseAndStackDownColours(t *testing.T) {
 func TestUnknownSizeIsShownInCautionStyleNotAsZero(t *testing.T) {
 	if sizeText(compose.Volume{}) != "unknown" || sizeText(compose.Volume{Size: sz(0)}) != "0B" {
 		t.Fatal("unknown and zero must read differently")
+	}
+}
+
+// However narrow the pane, a row must never be wider than the pane: that is what
+// pushes the screen past the terminal edge.
+func TestVolumesTableNeverWiderThanItsPane(t *testing.T) {
+	plain(t)
+	tb := newVolTable()
+	tb.selStack = "web"
+	for w := 60; w >= 6; w-- {
+		for i, l := range strings.Split(tb.view(w, 14, theme.Unicode, true), "\n") {
+			if n := lipgloss.Width(l); n > w {
+				t.Fatalf("pane width %d: line %d is %d wide: %q", w, i, n, l)
+			}
+		}
+	}
+}
+
+func TestVolumesTableKeepsTheNameReadableBeforeCuttingTheStatus(t *testing.T) {
+	plain(t)
+	tb := newVolTable()
+	out := tb.view(27, 12, theme.Unicode, true) // the right pane of a 50-column terminal
+	if !strings.Contains(out, "STATUS") || !strings.Contains(out, "VOLUME") {
+		t.Fatalf("both key columns survive:\n%s", out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if strings.Contains(l, "vscode") && !strings.Contains(l, "unused") {
+			t.Fatalf("a short name keeps its status visible: %q", l)
+		}
+	}
+}
+
+func TestSummaryStatesTheUnusedTotalOnlyWhenItDiffers(t *testing.T) {
+	tb := newVolumeTable()
+	tb.setVolumes([]compose.Volume{
+		{Name: "a", Size: sz(100), UsageKnown: true},
+		{Name: "b", Size: sz(50), UsageKnown: true, Links: 1},
+	}, nil)
+	if got := tb.summary(); got != "2 volume(s), 150B, 100B unused" {
+		t.Fatalf("differing totals are both shown: %q", got)
+	}
+	tb.setVolumes([]compose.Volume{{Name: "a", Size: sz(100), UsageKnown: true}}, nil)
+	if got := tb.summary(); got != "1 volume(s), 100B, all unused" {
+		t.Fatalf("identical totals are said once: %q", got)
+	}
+}
+
+func TestMarkedCountComesFirstSoANarrowPaneCannotCutIt(t *testing.T) {
+	plain(t)
+	tb := newVolTable()
+	tb.marked["vscode"] = true
+	if !strings.HasPrefix(tb.summary(), "1 marked | ") {
+		t.Fatalf("summary: %q", tb.summary())
+	}
+	out := tb.view(40, 10, theme.Unicode, true)
+	if !strings.Contains(strings.Split(out, "\n")[0], "1 marked") {
+		t.Fatalf("the count must survive a 40-column pane:\n%s", out)
 	}
 }

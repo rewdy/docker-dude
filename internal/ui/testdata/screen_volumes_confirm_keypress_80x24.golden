@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Delete 1 volume?                                                           │
+│ This frees 0B and cannot be undone.                                        │
+│                                                                            │
+│   web_empty  0B  (web)                                                     │
+│                                                                            │
+│ Belongs to a stack that is down: web. Starting it again will begin empty.  │
+│                                                                            │
+│ Every volume listed is empty, so nothing is lost.                          │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·    vscode        unused                 737MB    -        
+· · · · · · · · · · ·    litellm_pos…  unused, stack is down  69MB     litellm  
+· · · · · · · · · · ·    (anon) aaaa…  unused                 66MB     -        
+· · · · · · · · · · ·    web_cache     in use                 48MB     web      
+· · · · · · · · · · ·    (anon) bbbb…  unused                 0B       -        
+· · · · · · · · · · ·    web_empty     unused, stack is down  0B       web      
+· · · · · · · · · · ·    mystery       unused                 unknown  -        
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+no commands run yet - actions appear here as real docker commands
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+y delete  n/esc cancel

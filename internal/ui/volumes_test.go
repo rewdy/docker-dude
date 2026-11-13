@@ -444,3 +444,21 @@ func TestEveryVolumeStatusHasAnExplainerCard(t *testing.T) {
 		}
 	}
 }
+
+// The delete key must be advertised whenever the list is focused, even on the
+// narrowest bar we render, because it is what marking is for.
+func TestDeleteIsAdvertisedAtEveryWidthWhenTheListIsFocused(t *testing.T) {
+	for _, w := range []int{120, 100, 80, 60, 50} {
+		m, _ := volHarness(t)
+		m = run(t, m, tea.WindowSizeMsg{Width: w, Height: 24})
+		m = run(t, m, key("v"))
+		m = run(t, m, key("enter"))
+		bar := stripANSI(hintBar(m.hints(), w))
+		if !strings.Contains(bar, "d delete") {
+			t.Errorf("width %d: d delete is not on the hint bar: %q", w, bar)
+		}
+		if !strings.Contains(bar, "q quit") || !strings.Contains(bar, "? explain") {
+			t.Errorf("width %d: help and quit stay pinned: %q", w, bar)
+		}
+	}
+}

@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Inside vscode                                                              │
+│ read-only, nothing was changed                                             │
+│                                                                            │
+│ Peek needs a small image already on this machine: busybox:latest,          │
+│ alpine:latest, alpine:3. docker-dude never pulls one for you. Pull one     │
+│ yourself (for example `docker pull busybox`) and try again.                │
+│                                                                            │
+│ Command:                                                                   │
+│   docker run --rm --name docker-dude-peek-1 --network none -v \            │
+│   vscode:/v:ro busybox:latest sh -c du                                     │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·    (anon) aaaa…  unused                 66MB     -        
+· · · · · · · · · · ·    web_cache     in use                 48MB     web      
+· · · · · · · · · · ·    (anon) bbbb…  unused                 0B       -        
+· · · · · · · · · · ·    web_empty     unused, stack is down  0B       web      
+· · · · · · · · · · ·    mystery       unused                 unknown  -        
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+$ docker run --rm --name docker-dude-peek-1 --network none -v \     FAILED 140ms
+  vscode:/v:ro busybox:latest sh -c du
+  ! exit 125
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+esc close

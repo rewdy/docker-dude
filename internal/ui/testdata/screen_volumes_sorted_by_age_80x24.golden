@@ -1,0 +1,24 @@
+     __         __                __        __   
+ ___/ /__  ____/ /_____ ____  ___/ /_ _____/ /__   ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+/ _  / _ \/ __/  '_/ -_) __/ / _  / // / _  / -_)  ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+\_,_/\___/\__/_/\_\\__/_/    \_,_/\_,_/\_,_/\__/   ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+                                                 
+
+STACKS ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱ VOLUMES - all, by age ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+> vylor-chat-api  4 up 8 volume(s), 2.8GB+ (1 unknown), all unused              
+  other-stack     2 up   VOLUME        STATUS                 SIZE     OWNER    
+  stopped-one     0 up   vscode        unused                 737MB    -        
+· · · · · · · · · · ·    fabric3-wor…  unused                 1.9GB    -        
+· · · · · · · · · · ·    (anon) aaaa…  unused                 66MB     -        
+· · · · · · · · · · ·    litellm_pos…  unused, stack is down  69MB     litellm  
+· · · · · · · · · · ·    web_cache     in use                 48MB     web      
+· · · · · · · · · · ·    web_empty     unused, stack is down  0B       web      
+· · · · · · · · · · ·    (anon) bbbb…  unused                 0B       -        
+· · · · · · · · · · ·    mystery       unused                 unknown  -        
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+no commands run yet - actions appear here as real docker commands
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+↑↓ select stack  f filter  o sort  v back  enter volumes  ? explain  q quit
