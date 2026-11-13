@@ -338,7 +338,8 @@ func TestEveryContainerActionKeyIsInertInTheVolumesViewFromBothPanes(t *testing.
 		if step {
 			m = run(t, m, key("enter"))
 		}
-		for _, k := range []string{"r", "p", "s", "d", "D", "F", "W", "c"} {
+		// `p` is not here: in this view it peeks (read-only), and has its own tests.
+		for _, k := range []string{"r", "s", "d", "D", "F", "W", "c"} {
 			m = run(t, m, key(k))
 			if !strings.Contains(m.notice.text, "does not act on volumes") {
 				t.Errorf("focus step=%v key %s: expected guidance, got %q", step, k, m.notice.text)

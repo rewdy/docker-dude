@@ -2,6 +2,8 @@ package ui
 
 import (
 	"context"
+	"errors"
+	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -26,6 +28,24 @@ type ComposeVolumes struct{ Ex runner.Executor }
 
 func (c ComposeVolumes) Volumes(ctx context.Context) ([]compose.Volume, compose.VolumeSource, error) {
 	return compose.ListVolumes(ctx, c.Ex)
+}
+
+// VolumePeeker looks inside a volume. It never changes the volume.
+type VolumePeeker interface {
+	Peek(ctx context.Context, volume string) (compose.Peek, runner.Result, error)
+}
+
+// ComposePeeker peeks through the docker CLI.
+type ComposePeeker struct{ Ex runner.Executor }
+
+func (c ComposePeeker) Peek(ctx context.Context, volume string) (compose.Peek, runner.Result, error) {
+	return compose.PeekVolume(ctx, c.Ex, volume, nil)
+}
+
+// WithPeek enables peeking at a volume's contents.
+func (m Model) WithPeek(p VolumePeeker) Model {
+	m.peeker = p
+	return m
 }
 
 // WithVolumes enables the volumes view.
@@ -158,7 +178,10 @@ func (m Model) volumeKey(k tea.KeyMsg) (Model, tea.Cmd, bool) {
 			t.cycleSort()
 		}
 		return m, nil, true
-	case "r", "p", "s", "d", "D", "F", "W", "c":
+	case "p":
+		nm, cmd := m.peekKey()
+		return nm, cmd, true
+	case "r", "s", "d", "D", "F", "W", "c":
 		return m.warn(volumesKeyMsg), nil, true
 	}
 	return m, nil, false
@@ -181,4 +204,65 @@ func (m Model) volumeExplainKeys() []string {
 		}
 	}
 	return append(keys, explain.PaneVolumes, explain.VolFilters, explain.VolMarks, explain.VolPeek, explain.VolDelete)
+}
+
+// peekMsg is the result of a peek. The command it ran is logged because the user
+// asked for it, unlike polling.
+type peekMsg struct {
+	volume compose.Volume
+	peek   compose.Peek
+	res    runner.Result
+	err    error
+}
+
+const peekBusyMsg = "A deletion is running. Wait for it to finish."
+
+// peekKey looks inside the selected volume. A volume in use is fine: the mount
+// is read-only, so it cannot disturb the container using it.
+func (m Model) peekKey() (Model, tea.Cmd) {
+	t := m.vols.table
+	switch {
+	case m.peeker == nil:
+		return m.warn("Peek is unavailable."), nil
+	case t == nil:
+		return m, nil
+	case m.focus != paneContainers:
+		return m.warn("Press enter to step into the list, then p to peek at a volume."), nil
+	}
+	row, ok := t.selected()
+	if !ok {
+		return m.warn("No volume is selected."), nil
+	}
+	peeker, vol := m.peeker, row.Vol
+	m.busy++
+	m.busyLabel = "looking inside " + vol.ShortName()
+	m.notice = notice{}
+	return m, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), compose.PeekTimeout+5*time.Second)
+		defer cancel()
+		p, res, err := peeker.Peek(ctx, vol.Name)
+		return peekMsg{volume: vol, peek: p, res: res, err: err}
+	}
+}
+
+func (m Model) onPeek(msg peekMsg) (Model, tea.Cmd) {
+	m.busy = max(0, m.busy-1)
+	if msg.res.Args != nil {
+		m.log = append(m.log, entryFrom(msg.res, m.clk.Now()))
+	}
+	card := &peekCard{volume: msg.volume, peek: msg.peek}
+	if msg.err != nil {
+		var pe *compose.PeekError
+		if errors.As(msg.err, &pe) {
+			card.err = pe
+		} else {
+			card.err = &compose.PeekError{Kind: compose.PeekFailed, Detail: firstLineOf(msg.err.Error())}
+		}
+		card.raw = strings.TrimSpace(msg.res.Stderr)
+		if lines := strings.Split(card.raw, "\n"); len(lines) > 3 {
+			card.raw = strings.Join(lines[:3], "\n")
+		}
+	}
+	m.modal = card
+	return m, nil
 }

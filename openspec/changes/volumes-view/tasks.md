@@ -20,9 +20,9 @@
 
 ## 3. Peek
 
-- [ ] 3.1 Build the peek card: entries largest first, total, the command shown, scrolling with a marker for long listings, and the empty and no-helper states; verify golden output and model tests for scrolling to the last entry, empty, and no helper image
-- [ ] 3.2 Run peek off the UI goroutine with a progress line, log the command, and show the plain-English reason plus raw output on failure or timeout; verify model tests that the UI stays responsive, the command is logged, and a failed helper leaves no entry behind
-- [ ] 3.3 Allow peek on a volume in use (read-only mount) and confirm the card says nothing was changed; verify a model test with an in-use volume
+- [x] 3.1 Build the peek card: entries largest first, total, the command shown, scrolling with a marker for long listings, and the empty and no-helper states; verify golden output and model tests for scrolling to the last entry, empty, and no helper image
+- [x] 3.2 Run peek off the UI goroutine with a progress line, log the command, and show the plain-English reason plus raw output on failure or timeout; verify model tests that the UI stays responsive, the command is logged, and a failed helper leaves no entry behind
+- [x] 3.3 Allow peek on a volume in use (read-only mount) and confirm the card says nothing was changed; verify a model test with an in-use volume
 
 ## 4. Marking and deleting
 
