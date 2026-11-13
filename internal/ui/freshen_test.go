@@ -377,7 +377,7 @@ func TestFailedPullStopsExplainsAndLeavesContainerAlone(t *testing.T) {
 	if !m.notice.isErr {
 		t.Fatalf("notice: %+v", m.notice)
 	}
-	for _, want := range []string{`Stopped at "pulling redis"`, "1 step(s) not run", "The existing container was not touched"} {
+	for _, want := range []string{`Stopped at "pulling redis"`, "1 step(s) not run", "container untouched"} {
 		if !strings.Contains(m.notice.text, want) {
 			t.Errorf("notice missing %q: %s", want, m.notice.text)
 		}
@@ -404,7 +404,7 @@ func TestFailedBuildHasTheSameShape(t *testing.T) {
 	if got := strings.Join(steps(fa), "|"); got != "build api" {
 		t.Fatalf("steps: %s", got)
 	}
-	if !strings.Contains(m.notice.text, `Stopped at "building api"`) || !strings.Contains(m.notice.text, "not touched") {
+	if !strings.Contains(m.notice.text, `Stopped at "building api"`) || !strings.Contains(m.notice.text, "container untouched") {
 		t.Fatalf("notice: %s", m.notice.text)
 	}
 }
@@ -417,7 +417,7 @@ func TestFailureDuringRecreateDoesNotClaimTheContainerWasUntouched(t *testing.T)
 	m = selectImage(t, m, "redis")
 	m = run(t, m, key("f"))
 	m = run(t, m, key("y"))
-	if strings.Contains(m.notice.text, "not touched") {
+	if strings.Contains(m.notice.text, "untouched") {
 		t.Fatalf("a failed recreate may have stopped the old container: %s", m.notice.text)
 	}
 	if !strings.Contains(m.notice.text, "already using that port") {
@@ -474,5 +474,36 @@ func TestSuccessTextNamesStoppedServices(t *testing.T) {
 	got := successText(p)
 	if got != "Made fresh: a, b. Left stopped: b." {
 		t.Fatalf("got %q", got)
+	}
+}
+
+// The status line is one row. On an 80-column terminal the part the user needs
+// (where it stopped and whether the container was touched) must be visible.
+func TestFailureNoticeKeyFactsFitAnEightyColumnLine(t *testing.T) {
+	m, fa, _, _ := freshHarness(t)
+	fa.stepResults = map[string]runner.Result{
+		"pull redis": {ExitCode: 1, Err: errors.New("x"), Stderr: "pull access denied"},
+	}
+	m = run(t, m, tea.WindowSizeMsg{Width: 80, Height: 24})
+	m = selectImage(t, m, "redis")
+	m = run(t, m, key("f"))
+	m = run(t, m, key("y"))
+
+	status := stripANSI(m.statusLine())
+	for _, want := range []string{`Stopped at "pulling redis"`, "container untouched"} {
+		if !strings.Contains(status, want) {
+			t.Errorf("80-column status line lost %q: %q", want, status)
+		}
+	}
+	// Recreate failures must still not claim the container is untouched.
+	fa.stepResults = map[string]runner.Result{"recreate redis": {ExitCode: 1, Err: errors.New("x"), Stderr: "boom"}}
+	m2, _, _, _ := freshHarness(t)
+	m2 = m2.WithActions(fa)
+	m2 = run(t, m2, tea.WindowSizeMsg{Width: 80, Height: 24})
+	m2 = selectImage(t, m2, "redis")
+	m2 = run(t, m2, key("f"))
+	m2 = run(t, m2, key("y"))
+	if strings.Contains(stripANSI(m2.statusLine()), "untouched") {
+		t.Errorf("recreate failure claimed the container was untouched: %q", m2.statusLine())
 	}
 }

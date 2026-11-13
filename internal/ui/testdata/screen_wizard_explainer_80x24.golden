@@ -1,0 +1,24 @@
+     __         __                __        __   
+ ___/ /__  ____/ /_____ ____  ___/ /_ _____/ /__   ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+/ _  / _ \/ __/  '_/ -_) __/ / _  / // / _  / -_)  ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+\_,_/\___/\__/_/\_\\__/_/    \_,_/\_,_/\_,_/\__/   ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+                                                 
+
+╭──────────────────────────────────────────────────────────────────────────╮
+│ Fresh start  1/5                                                         │
+│                                                                          │
+│ Throws away what you tick and rebuilds the stack from scratch.           │
+│ Containers and networks are always removed. Everything else is your      │
+│ choice, and anything that deletes data or images needs the stack name    │
+│ typed to confirm. Use it when a service keeps running something old and  │
+│ a simple refresh did not help.                                           │
+╰──────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+no commands run yet - actions appear here as real docker commands
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+←→ browse  ?/esc close

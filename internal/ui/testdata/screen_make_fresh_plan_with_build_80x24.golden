@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Make 3 services of vylor-chat-api fresh?                                   │
+│                                                                            │
+│ 1. fetch the current image                                                 │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api pull job                                     │
+│ 2. fetch the current image                                                 │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api pull redis                                   │
+│ 3. rebuild every layer, re-fetching the base image                         │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api build --pull --no-cache api                  │
+│ 4. recreate the container on the new image                                 │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│ ...and 4 more line(s)                                                      │
+│                                                                            │
+│ Left out: job (not running: image fetched, container left stopped)         │
+│                                                                            │
+│ These containers are briefly interrupted while they are recreated.         │
+│ Volumes are kept.                                                          │
+│ No cache: ON: every layer is rebuilt                                       │
+╰────────────────────────────────────────────────────────────────────────────╯
+
+y run  t no-cache  n/esc cancel

@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Fresh start: vylor-chat-api                                                │
+│                                                                            │
+│ This will run 5 command(s):                                                │
+│   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-direct… │
+│   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-direct… │
+│   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-direct… │
+│   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-direct… │
+│   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-direct… │
+│                                                                            │
+│ This permanently deletes: volumes (your data). It cannot be undone.        │
+│                                                                            │
+│ Type "vylor-chat-api" to confirm:                                          │
+│ > vylor_                                                                   │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+no commands run yet - actions appear here as real docker commands
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+enter confirm  ctrl+u clear  esc back

@@ -26,8 +26,11 @@ type tallModal interface{ tall() }
 
 // explainer is the `?` overlay: a small carousel of plain-English cards.
 type explainer struct {
-	cards []explain.Entry
-	idx   int
+	cards  []explain.Entry
+	idx    int
+	scroll int // first visible body row; the card scrolls when it is taller than the room
+	rows   int // body rows of the current card at the last render, to bound scrolling
+	room   int // body rows that fit at the last render
 }
 
 // newExplainer builds an overlay from explainer keys, skipping unknown ones.
@@ -46,6 +49,9 @@ func newExplainerWith(vars map[string]string, keys ...string) *explainer {
 
 func (e *explainer) hints() []hint {
 	h := []hint{{"?/esc", "close"}}
+	if e.rows > e.room && e.room > 0 {
+		h = append([]hint{{"↑↓", "scroll"}}, h...)
+	}
 	if len(e.cards) > 1 {
 		h = append([]hint{{"←→", "browse"}}, h...)
 	}
@@ -58,12 +64,16 @@ func (e *explainer) update(k tea.KeyMsg) (modal, tea.Cmd) {
 		return nil, nil
 	case "right", "l", "tab":
 		if n := len(e.cards); n > 0 {
-			e.idx = (e.idx + 1) % n
+			e.idx, e.scroll = (e.idx+1)%n, 0
 		}
 	case "left", "h", "shift+tab":
 		if n := len(e.cards); n > 0 {
-			e.idx = (e.idx - 1 + n) % n
+			e.idx, e.scroll = (e.idx-1+n)%n, 0
 		}
+	case "down", "j":
+		e.scroll++ // view clamps to what actually fits; update does not need the height
+	case "up", "k":
+		e.scroll = max(e.scroll-1, 0)
 	}
 	return e, nil
 }
@@ -80,25 +90,38 @@ func (e *explainer) view(width, height int, _ theme.Glyphs) string {
 	if len(e.cards) > 1 {
 		counter = theme.Fg(theme.Dim).Render(fmt.Sprintf("  %d/%d", e.idx+1, len(e.cards)))
 	}
-	wrap := lipgloss.NewStyle().Width(inner)
-	body := lipgloss.JoinVertical(lipgloss.Left,
-		theme.Fg(theme.Mint).Bold(true).Render(card.Title)+counter,
-		"",
-		wrap.Render(theme.Fg(theme.Mint).Render(card.Body)),
-	)
-	box := lipgloss.NewStyle().
+	title := theme.Fg(theme.Mint).Bold(true).Render(card.Title) + counter
+	body := renderCardBody(card.Body, inner)
+
+	// 2 border rows, the title and its blank line. If the body is taller than
+	// what is left, it scrolls and says so, rather than losing its last lines.
+	room := max(height-4, 1)
+	e.rows, e.room = len(body), room
+
+	shown := body
+	if len(body) > room {
+		// One row is reserved for the marker, so only room-1 body rows are shown
+		// and the last scroll position is len(body)-keep, not len(body)-room.
+		keep := max(room-1, 1)
+		e.scroll = min(e.scroll, len(body)-keep)
+		shown = append([]string{}, body[e.scroll:min(e.scroll+keep, len(body))]...)
+		more := len(body) - (e.scroll + keep)
+		marker := theme.Fg(theme.Dim).Render("(end)")
+		switch {
+		case more > 0:
+			marker = theme.Fg(theme.Amber).Render(fmt.Sprintf("v %d more line(s): down to scroll", more))
+		case e.scroll > 0:
+			marker = theme.Fg(theme.Dim).Render("(end)  up to scroll back")
+		}
+		shown = append(shown, marker)
+	}
+	rows := append([]string{title, ""}, shown...)
+	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(theme.Blue)).
 		Padding(0, 1).
 		Width(boxW - 2).
-		Render(body)
-
-	// No padding: overlay() draws only the card's rows, so the panes stay visible below it.
-	lines := strings.Split(box, "\n")
-	if len(lines) > height {
-		lines = lines[:height]
-	}
-	return strings.Join(lines, "\n")
+		Render(strings.Join(rows, "\n"))
 }
 
 // explainerOver shows an explainer on top of another modal and returns to it,
@@ -120,4 +143,52 @@ func (e *explainerOver) update(k tea.KeyMsg) (modal, tea.Cmd) {
 
 func (e *explainerOver) view(width, height int, g theme.Glyphs) string {
 	return e.ex.view(width, height, g)
+}
+
+// renderCardBody wraps explainer text to width. Prose wraps freely, but a line
+// that is a shell command (two-space indent, starts with "docker") is wrapped
+// only between words and joined with " \" so it can still be pasted and run.
+func renderCardBody(body string, width int) []string {
+	var out []string
+	for _, raw := range strings.Split(body, "\n") {
+		trimmed := strings.TrimSpace(raw)
+		if strings.HasPrefix(raw, "  ") && strings.HasPrefix(trimmed, "docker ") {
+			for i, l := range wrapParts(shellWords(trimmed), width-2, width-4) {
+				prefix := "  "
+				if i > 0 {
+					prefix = "    "
+				}
+				out = append(out, theme.Fg(theme.Mint).Render(prefix+l))
+			}
+			continue
+		}
+		out = append(out, strings.Split(lipgloss.NewStyle().Width(width).Render(theme.Fg(theme.Mint).Render(raw)), "\n")...)
+	}
+	return out
+}
+
+// shellWords splits on spaces but keeps single-quoted words whole, so quoted
+// paths survive wrapping.
+func shellWords(s string) []string {
+	var words []string
+	var cur strings.Builder
+	inQuote := false
+	for _, r := range s {
+		switch {
+		case r == '\'':
+			inQuote = !inQuote
+			cur.WriteRune(r)
+		case r == ' ' && !inQuote:
+			if cur.Len() > 0 {
+				words = append(words, cur.String())
+				cur.Reset()
+			}
+		default:
+			cur.WriteRune(r)
+		}
+	}
+	if cur.Len() > 0 {
+		words = append(words, cur.String())
+	}
+	return words
 }

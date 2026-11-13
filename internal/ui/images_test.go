@@ -505,3 +505,129 @@ func TestImagesViewFitsEverySize(t *testing.T) {
 		}
 	}
 }
+
+// A command shown in an explainer must be pasteable: wrapped only between words,
+// with a backslash continuation, never in the middle of a flag.
+func TestExplainerCommandsWrapBetweenWordsAndStayPasteable(t *testing.T) {
+	m, _, _ := withImages(t)
+	m = run(t, m, key("i"))
+	m = selectImage(t, m, "redis")
+	m = run(t, m, key("?"))
+
+	var cmd []string
+	for _, l := range strings.Split(m.View(), "\n") {
+		l = strings.TrimSpace(strings.Trim(strings.TrimSpace(stripANSI(l)), "│"))
+		switch {
+		case strings.HasPrefix(l, "docker "):
+			cmd = []string{l}
+		case len(cmd) > 0 && !strings.HasSuffix(cmd[len(cmd)-1], "pull redis") && l != "" && strings.HasSuffix(cmd[len(cmd)-1], `\`):
+			cmd = append(cmd, l)
+		}
+	}
+	joined := strings.ReplaceAll(strings.Join(cmd, " "), ` \ `, " ")
+	if !strings.Contains(joined, "--project-directory") {
+		t.Fatalf("a flag was split across lines: %q", cmd)
+	}
+	for _, l := range cmd[:len(cmd)-1] {
+		if !strings.HasSuffix(l, `\`) {
+			t.Errorf("continued line lacks a backslash: %q", l)
+		}
+	}
+}
+
+func TestShellWordsKeepsQuotedPathsWhole(t *testing.T) {
+	got := shellWords(`docker compose -p 'my stack' -f '/a b/c.yml' pull web`)
+	want := []string{"docker", "compose", "-p", "'my stack'", "-f", "'/a b/c.yml'", "pull", "web"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Fatalf("got %q", got)
+	}
+}
+
+// On a short terminal a tall card must scroll and say so, not lose its last
+// lines: the fix command is at the bottom of the "newer available" card.
+func TestTallExplainerScrollsAndNeverCropsSilently(t *testing.T) {
+	m, _, _ := withImages(t)
+	m = run(t, m, tea.WindowSizeMsg{Width: 80, Height: 16})
+	m = run(t, m, key("i"))
+	m = selectImage(t, m, "redis")
+	m = run(t, m, key("?"))
+
+	first := flatten(m.View())
+	if !strings.Contains(first, "more line(s): down to scroll") {
+		t.Fatalf("a card that does not fit must say there is more:\n%s", m.View())
+	}
+	if strings.Contains(first, "up -d --no-deps redis") {
+		t.Fatalf("setup: the fix command should be below the fold at this height:\n%s", m.View())
+	}
+	if !strings.Contains(strings.Join(func() []string {
+		var ks []string
+		for _, h := range m.hints() {
+			ks = append(ks, h.key+" "+h.label)
+		}
+		return ks
+	}(), "|"), "scroll") {
+		t.Fatalf("hints must offer scrolling: %v", m.hints())
+	}
+	if lines := strings.Count(m.View(), "\n") + 1; lines > 16 {
+		t.Fatalf("overflow: %d lines", lines)
+	}
+
+	// Scroll one row at a time and collect everything that was ever on screen:
+	// nothing in the card may be unreachable.
+	seen := first
+	for range 20 {
+		m = run(t, m, key("down"))
+		seen += " " + flatten(m.View())
+	}
+	for _, want := range []string{
+		"Fetch it and recreate the container",
+		"pull redis", "up -d --no-deps redis",
+		"Restarting is not enough",
+	} {
+		if !strings.Contains(seen, want) {
+			t.Errorf("%q was unreachable by scrolling", want)
+		}
+	}
+	if !strings.Contains(flatten(m.View()), "(end)") {
+		t.Fatalf("the bottom must be marked:\n%s", m.View())
+	}
+	if e := m.modal.(*explainer); e.scroll > e.rows-(e.room-1) {
+		t.Fatalf("the offset must be clamped to what fits: scroll=%d rows=%d room=%d", e.scroll, e.rows, e.room)
+	}
+	// Overshooting must not leave the user pressing up many times to come back.
+	before := m.modal.(*explainer).scroll
+	m = run(t, m, key("up"))
+	if got := m.modal.(*explainer); m.modal == nil || got.scroll != before-1 {
+		t.Fatalf("one press up must move exactly one row after overshooting: %d -> %d", before, got.scroll)
+	}
+}
+
+func TestExplainerScrollResetsWhenBrowsing(t *testing.T) {
+	m, _, _ := withImages(t)
+	m = run(t, m, tea.WindowSizeMsg{Width: 80, Height: 16})
+	m = run(t, m, key("i"))
+	m = selectImage(t, m, "redis")
+	m = run(t, m, key("?"))
+	for range 5 {
+		m = run(t, m, key("down"))
+	}
+	m = run(t, m, key("right"))
+	if e := m.modal.(*explainer); e.scroll != 0 {
+		t.Fatalf("a new card starts at the top, scroll=%d", e.scroll)
+	}
+}
+
+func TestShortCardNeedsNoScrolling(t *testing.T) {
+	m, _, _ := withImages(t)
+	m = run(t, m, tea.WindowSizeMsg{Width: 120, Height: 40})
+	m = run(t, m, key("?"))
+	v := flatten(m.View())
+	if strings.Contains(v, "down to scroll") || strings.Contains(v, "(end)") {
+		t.Fatalf("a card that fits shows no scroll chrome:\n%s", m.View())
+	}
+	for _, h := range m.hints() {
+		if h.label == "scroll" {
+			t.Fatalf("no scroll hint when nothing scrolls: %v", m.hints())
+		}
+	}
+}

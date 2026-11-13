@@ -45,6 +45,6 @@
 
 ## 6. Integration
 
-- [ ] 6.1 Add full-screen golden tests for the images view and wizard at 80x24 and 120x40, and extend the fit-every-state test to cover them at all supported sizes; verify no line exceeds the terminal and the background stays fully painted
+- [x] 6.1 Add full-screen golden tests for the images view and wizard at 80x24 and 120x40, and extend the fit-every-state test to cover them at all supported sizes; verify no line exceeds the terminal and the background stays fully painted
 - [ ] 6.2 Run end-to-end against a throwaway stack with one pulled image deliberately pinned to an old tag and one built service: view statuses, make fresh for each, confirm recreation, then run the wizard with volumes and verify the volume is deleted only after the exact name is typed; verify with the opt-in E2E test and a pty drive, touching no other stack
 - [ ] 6.3 Confirm the real stack's unset-variable case is handled: start the app without `GITLAB_DEPENDENCY_PROXY`, verify the images view shows the warning and make fresh and the wizard refuse; verify by driving the binary against a throwaway stack with the same shape

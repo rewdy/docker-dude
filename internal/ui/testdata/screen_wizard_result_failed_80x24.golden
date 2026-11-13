@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Fresh start stopped at "pulling redis"                                     │
+│                                                                            │
+│ Docker reported an error. The exact output is below.                       │
+│ Output: pull access denied                                                 │
+│                                                                            │
+│ Completed:                                                                 │
+│   ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-    │
+│ directory /w/api down -v                                                   │
+│   ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-    │
+│ directory /w/api pull job                                                  │
+│ Failed:                                                                    │
+│   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-        │
+│ directory /w/api pull redis                                                │
+│ Not run: 2 step(s)                                                         │
+│                                                                            │
+│ The stack is currently DOWN: its containers were already removed. Fix the  │
+│ problem above and run the failed command, or press W to try again.         │
+╰────────────────────────────────────────────────────────────────────────────╯
+$ docker compose -p vylor-chat-api -f /w/api/compose.yml \            FAILED 0ms
+  --project-directory /w/api pull redis
+  ! pull access denied
+
+esc close

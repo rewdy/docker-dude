@@ -272,21 +272,31 @@ func (m Model) imagesBody(width, height int) string {
 	}
 	banner, bh := "", 0
 	if m.env.stack == sel && !m.env.problem.OK() {
-		banner, bh = envBanner(m.env.problem.Short(), width)
+		// The table needs its header and one row; the banner gets what is left,
+		// so the pane never grows past the height it was given.
+		const tableMin = 2
+		rows := max(height-tableMin, 1)
+		text := m.env.problem.Short()
+		if rows < 2 || width < 40 {
+			text = m.env.problem.Tight() // a single row: lead with the variable name
+		}
+		banner, bh = envBanner(text, width, rows)
 	}
-	table := m.images.view(width, max(height-bh, 2), m.glyphs, m.focus == paneContainers)
+	table := m.images.view(width, max(height-bh, 1), m.glyphs, m.focus == paneContainers)
 	if banner == "" {
 		return table
 	}
 	return banner + "\n" + table
 }
 
-// envBanner wraps text to width in the caution style, at most three rows.
-func envBanner(text string, width int) (string, int) {
+// envBanner wraps text to width in the caution style, in at most maxRows rows
+// (and never more than three). When it is cut, the last row ends in an ellipsis.
+func envBanner(text string, width, maxRows int) (string, int) {
+	limit := max(min(maxRows, 3), 1)
 	lines := strings.Split(lipgloss.NewStyle().Width(max(width, 10)).Render(text), "\n")
-	if len(lines) > 3 {
-		lines = lines[:3]
-		lines[2] = ansi.Truncate(strings.TrimRight(lines[2], " "), max(width-1, 1), "") + "…"
+	if len(lines) > limit {
+		lines = lines[:limit]
+		lines[limit-1] = ansi.Truncate(strings.TrimRight(lines[limit-1], " "), max(width-1, 1), "") + "…"
 	}
 	for i, l := range lines {
 		lines[i] = theme.Fg(theme.Amber).Render(fit(strings.TrimRight(l, " "), width))

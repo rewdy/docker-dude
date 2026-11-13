@@ -108,3 +108,15 @@ func (p EnvProblem) Short() string {
 	}
 	return ""
 }
+
+// Tight is the shortest useful form, for a pane with room for a single row. It
+// leads with the variable name, since that is what the user has to act on.
+func (p EnvProblem) Tight() string {
+	switch {
+	case len(p.Unset) > 0:
+		return strings.Join(p.Unset, ", ") + " not set: refresh disabled"
+	case len(p.BadRef) > 0:
+		return strings.Join(p.BadRef, ", ") + " blank: refresh disabled"
+	}
+	return ""
+}

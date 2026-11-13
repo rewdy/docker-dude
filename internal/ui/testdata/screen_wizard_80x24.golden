@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Fresh start: vylor-chat-api                                                │
+│                                                                            │
+│   [x] Containers and networks - always removed                             │
+│ > [ ] Images - 800MB in 3 image(s)                                         │
+│   [ ] Volumes - 2MB in 1 volume(s): databases and uploads live here        │
+│   [ ] Build cache - 3.5GB, shared by EVERY project on this machine         │
+│       Clearing it slows the next build of all of them.                     │
+│   [x] Start the stack again - fetch fresh images and bring it back up      │
+│                                                                            │
+│ Steps, in order:                                                           │
+│ 1. stop and remove the containers and networks                             │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api down                                         │
+│ 2. fetch the current image                                                 │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api pull job                                     │
+│ 3. fetch the current image                                                 │
+│ ...and 8 more line(s)                                                      │
+│ Removal dry run: Container p-api-1, Container p-redis-1                    │
+│ Left alone: Network shared (still in use by something outside this stack)  │
+╰────────────────────────────────────────────────────────────────────────────╯
+
+↑↓ move  space tick  enter review  esc cancel  ? explain

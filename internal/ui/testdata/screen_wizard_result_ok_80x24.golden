@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Fresh start finished                                                       │
+│                                                                            │
+│ ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-      │
+│ directory /w/api down                                                      │
+│ ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-      │
+│ directory /w/api pull job                                                  │
+│ ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-      │
+│ directory /w/api pull redis                                                │
+│ ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-      │
+│ directory /w/api build --pull api                                          │
+│ ok  docker compose -p vylor-chat-api -f /w/api/compose.yml --project-      │
+│ directory /w/api up -d                                                     │
+│                                                                            │
+│ The stack was started again on fresh images.                               │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+$ docker compose -p vylor-chat-api -f /w/api/compose.yml \               ok 20ms
+  --project-directory /w/api build --pull api
+$ docker compose -p vylor-chat-api -f /w/api/compose.yml \               ok 20ms
+  --project-directory /w/api up -d
+
+esc close

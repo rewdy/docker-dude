@@ -199,13 +199,7 @@ func (m Model) endPlan(plan compose.Plan, completed int, failed *runner.Result) 
 	m.running = runState{}
 
 	if failed != nil {
-		st := plan.Steps[completed]
-		text := fmt.Sprintf("%s Stopped at %q; %d step(s) not run.",
-			explain.Failure(failed.Stderr), st.Label(), len(plan.Steps)-completed-1)
-		if st.Kind != compose.StepUp {
-			text += " The existing container was not touched."
-		}
-		m.notice = notice{text: text, isErr: true}
+		m.notice = notice{text: failureText(plan, completed, failed), isErr: true}
 	} else {
 		m.notice = notice{text: successText(plan), good: true}
 	}
@@ -250,4 +244,19 @@ func successText(p compose.Plan) string {
 		text += " Left stopped: " + strings.Join(stopped, ", ") + "."
 	}
 	return text
+}
+
+// failureText leads with what the user must know (where it stopped, whether the
+// running container was touched), then the plain-English cause. The status line
+// is one row and truncates from the right, so the order matters.
+func failureText(plan compose.Plan, completed int, failed *runner.Result) string {
+	st := plan.Steps[completed]
+	head := fmt.Sprintf("Stopped at %q", st.Label())
+	if st.Kind != compose.StepUp {
+		head += ", container untouched"
+	}
+	if left := len(plan.Steps) - completed - 1; left > 0 {
+		head += fmt.Sprintf(", %d step(s) not run", left)
+	}
+	return head + ". " + explain.Failure(failed.Stderr)
 }

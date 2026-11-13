@@ -1,0 +1,24 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ Make redis fresh?                                                          │
+│                                                                            │
+│ 1. fetch the current image                                                 │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api pull redis                                   │
+│ 2. recreate the container on the new image                                 │
+│    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
+│    --project-directory /w/api up -d --no-deps redis                        │
+│                                                                            │
+│ These containers are briefly interrupted while they are recreated.         │
+│ Volumes are kept.                                                          │
+╰────────────────────────────────────────────────────────────────────────────╯
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
+LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+no commands run yet - actions appear here as real docker commands
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
+
+y run  n/esc cancel
