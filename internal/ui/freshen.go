@@ -61,6 +61,8 @@ func (m Model) freshKey(whole bool) (Model, tea.Cmd) {
 		return m.warn(busyPlanMsg), nil
 	case m.wipeRun.active:
 		return m.warn(busyWipeMsg), nil
+	case m.vols.deleting.active:
+		return m.warn(busyDeleteMsg), nil
 	}
 
 	var services []string
@@ -151,7 +153,7 @@ func skippedText(p compose.Plan) string {
 }
 
 func (m Model) startPlan(msg startPlanMsg) (Model, tea.Cmd) {
-	if m.running.active || m.act == nil || msg.plan.Empty() {
+	if m.running.active || m.vols.deleting.active || m.act == nil || msg.plan.Empty() {
 		return m, nil
 	}
 	m.running = runState{active: true, plan: msg.plan, images: msg.images}

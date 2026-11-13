@@ -44,6 +44,9 @@ Every action runs a real `docker compose` command and shows it in the log at the
 | `i` | switch the right pane between containers and **images** |
 | `v` | switch the right pane to **volumes** (every volume on the machine) |
 | `f` / `o` | (volumes view) cycle the filter / the sort order |
+| `p` | (volumes view) peek: list a volume's files and sizes, read-only |
+| `space` / `a` / `x` | (volumes view) mark a volume / mark every unused one / clear marks |
+| `d` | (volumes view) delete the marked volumes, or the selected one |
 | `c` | (images view) re-check every image against its registry |
 | `f` | make the selected service fresh: fetch a current image, then recreate its container |
 | `F` | make every service of the stack fresh |
@@ -150,6 +153,24 @@ Press `v` to see every Docker volume on the machine, not only the selected stack
 | `AGE` | time since it was created |
 
 `f` cycles the filter (all, unused, anonymous, then each stack that owns volumes) and `o` the sort (size, age, name). The totals under the title follow the filter, so *unused* sorted by size shows what can be reclaimed. When some sizes are unknown the total reads like `2.8GB+ (1 unknown)`, a lower bound, never a smaller number presented as exact.
+
+### Peeking
+
+`p` on a volume lists its top-level files and folders with sizes, largest first, so an unlabelled volume can be identified before it is deleted. It runs `docker run --rm --network none -v NAME:/v:ro HELPER du ...` in a throwaway container: the volume is mounted read-only (so it is safe on a volume in use), the container has no network, and it is removed afterwards. `HELPER` is a `busybox` or `alpine` image you already have; docker-dude never pulls one. The exact command is shown on the card and in the log.
+
+### Deleting
+
+`space` marks a volume, `a` marks every listed unused one, `x` clears the marks, and `d` deletes the marked volumes (or the selected one if none are marked). Volumes in use cannot be marked. Marked volumes that a filter hides are kept marked but are **not** deleted, because you cannot see them.
+
+Deleting a volume erases its data permanently. What you must do to confirm depends on what is at risk:
+
+| Situation | Confirmation |
+|---|---|
+| every volume to delete is empty (`0B`) | one keypress, `y` |
+| one volume holding data (or of unknown size) | its exact name |
+| several volumes, any holding data | the number of volumes, e.g. `5` |
+
+A volume whose owning stack is down gets an extra warning naming the stack. Volumes are removed one at a time with `docker volume rm NAME`; usage is checked again immediately before, a volume that gained a container is skipped, and one failing never stops the rest. A result card lists what was removed, skipped (with the reason) and failed, and the space freed. `docker volume prune` is never used: it deletes whatever happens to be unused at that moment, which can differ from what you saw.
 
 Sizes come from `docker system df -v`, which runs only while this view is open. If it fails, names and usage are still shown with every size unknown, and the view says why.
 

@@ -110,8 +110,9 @@ type Model struct {
 	mode         viewMode // containers, images or volumes in the right pane
 	prevMode     viewMode // the view to return to when the volumes view closes
 	vols         volumesState
-	volSrc       VolumeSource // nil disables the volumes view
-	peeker       VolumePeeker // nil disables peek
+	volSrc       VolumeSource  // nil disables the volumes view
+	peeker       VolumePeeker  // nil disables peek
+	remover      VolumeRemover // nil disables deleting volumes
 	images       imagesTable
 	imagesLoaded bool
 	imagesErr    string
@@ -142,7 +143,8 @@ func Default() Model {
 		WithImages(ComposeImages{Ex: ex}, fresh.NewChecker(ex, nil)).
 		WithWipe(ComposeWipe{Ex: ex}).
 		WithVolumes(ComposeVolumes{Ex: ex}).
-		WithPeek(ComposePeeker{Ex: ex})
+		WithPeek(ComposePeeker{Ex: ex}).
+		WithRemover(ComposeRemover{Ex: ex})
 }
 
 // Init runs the first preflight and schedules the refresh loop.
@@ -225,6 +227,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case peekMsg:
 		return m.onPeek(msg)
+
+	case startDeleteMsg:
+		return m.startDelete(msg)
+
+	case deleteDoneMsg:
+		return m.onDeleteDone(msg)
 
 	case imagesMsg:
 		return m.onImages(msg)

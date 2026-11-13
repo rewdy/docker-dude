@@ -83,6 +83,8 @@ func (m Model) wipeKey() (Model, tea.Cmd) {
 		return m.warn(busyPlanMsg), nil
 	case m.wipeRun.active:
 		return m.warn(busyWipeMsg), nil
+	case m.vols.deleting.active:
+		return m.warn(busyDeleteMsg), nil
 	}
 	src, wsrc := m.imgSrc, m.wipeSrc
 	cs := append([]compose.Container(nil), m.table.rows...)
@@ -130,7 +132,7 @@ func (m Model) onWipePrep(msg wipePrepMsg) (Model, tea.Cmd) {
 }
 
 func (m Model) startWipe(msg startWipeMsg) (Model, tea.Cmd) {
-	if m.wipeRun.active || m.running.active || m.act == nil || msg.plan.Empty() {
+	if m.wipeRun.active || m.running.active || m.vols.deleting.active || m.act == nil || msg.plan.Empty() {
 		return m, nil
 	}
 	m.wipeRun = wipeRun{active: true, stack: msg.stack, plan: msg.plan, wipe: msg.wipe, kept: msg.kept}

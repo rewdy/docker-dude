@@ -160,6 +160,8 @@ func (m Model) guard(s selection, ok bool) string {
 		return busyPlanMsg
 	case m.wipeRun.active:
 		return busyWipeMsg
+	case m.vols.deleting.active:
+		return busyDeleteMsg
 	case s.container != nil && s.container.OneOff:
 		return oneOffMsg
 	}
@@ -211,6 +213,8 @@ func (m Model) downKey(withVolumes bool) (Model, tea.Cmd) {
 		return m.warn(busyPlanMsg), nil
 	case m.wipeRun.active:
 		return m.warn(busyWipeMsg), nil
+	case m.vols.deleting.active:
+		return m.warn(busyDeleteMsg), nil
 	}
 	act := m.act
 	m.busy++
@@ -270,6 +274,8 @@ func (m Model) shellKey() (Model, tea.Cmd) {
 		return m.warn(busyPlanMsg), nil
 	case m.wipeRun.active:
 		return m.warn(busyWipeMsg), nil
+	case m.vols.deleting.active:
+		return m.warn(busyDeleteMsg), nil
 	case s.container == nil:
 		return m.warn("Press tab and pick a container to open a shell in."), nil
 	case s.container.OneOff:

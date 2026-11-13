@@ -26,12 +26,12 @@
 
 ## 4. Marking and deleting
 
-- [ ] 4.1 Implement marks (toggle, mark all unused, clear), refusing volumes in use with a message naming what uses them, keeping marks across filter changes, and excluding hidden marks from the target; verify model tests for each, including a marked volume hidden by a filter
-- [ ] 4.2 Build delete-target resolution (marked set, else the selected volume) and the confirmation card listing volumes, sizes, total and a stopped-stack warning; verify golden output and model tests for single, marked, in-use selected, and unknown-size cases
-- [ ] 4.3 Implement the three confirmation tiers (keypress for all-empty, exact name for one volume with data, the count for several with data), with unknown size counting as data and the destructive style; verify tests for each tier, wrong and partial answers, cancel keeping marks, and that `y` is typed rather than confirming in a typed prompt
-- [ ] 4.4 Execute the deletion sequentially off the UI goroutine, re-checking usage first, continuing past skips, logging every command, and building the result card (removed, skipped with reasons, failed, space freed); verify model tests for all-success, partial skip, volume that became used, and Docker refusing
-- [ ] 4.5 Clear marks for deleted volumes only, refresh the list afterwards, block other actions while a deletion runs, and keep prune out entirely; verify model tests for the marks left behind and a test asserting no argv contains `prune`
-- [ ] 4.6 Document volume viewing and deletion in the README with the exact commands, tied to the code by test as the existing docs are; verify the documented commands match the argv tests
+- [x] 4.1 Implement marks (toggle, mark all unused, clear), refusing volumes in use with a message naming what uses them, keeping marks across filter changes, and excluding hidden marks from the target; verify model tests for each, including a marked volume hidden by a filter
+- [x] 4.2 Build delete-target resolution (marked set, else the selected volume) and the confirmation card listing volumes, sizes, total and a stopped-stack warning; verify golden output and model tests for single, marked, in-use selected, and unknown-size cases
+- [x] 4.3 Implement the three confirmation tiers (keypress for all-empty, exact name for one volume with data, the count for several with data), with unknown size counting as data and the destructive style; verify tests for each tier, wrong and partial answers, cancel keeping marks, and that `y` is typed rather than confirming in a typed prompt
+- [x] 4.4 Execute the deletion sequentially off the UI goroutine, re-checking usage first, continuing past skips, logging every command, and building the result card (removed, skipped with reasons, failed, space freed); verify model tests for all-success, partial skip, volume that became used, and Docker refusing
+- [x] 4.5 Clear marks for deleted volumes only, refresh the list afterwards, block other actions while a deletion runs, and keep prune out entirely; verify model tests for the marks left behind and a test asserting no argv contains `prune`
+- [x] 4.6 Document volume viewing and deletion in the README with the exact commands, tied to the code by test as the existing docs are; verify the documented commands match the argv tests
 
 ## 5. Integration
 

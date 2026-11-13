@@ -69,7 +69,7 @@ func (m Model) hints() []hint {
 		}
 		peek := []hint{}
 		if m.focus == paneContainers {
-			peek = []hint{{"p", "peek"}}
+			peek = []hint{{"p", "peek"}, {"space", "mark"}, {"a", "mark unused"}, {"x", "clear"}, {"d", "delete"}}
 		}
 		out := append([]hint{{"↑↓", sel}}, peek...)
 		return append(out, hint{"f", "filter"}, hint{"o", "sort"}, hint{"v", "back"}, move, hint{"?", "explain"}, hint{"q", "quit"})

@@ -338,8 +338,9 @@ func TestEveryContainerActionKeyIsInertInTheVolumesViewFromBothPanes(t *testing.
 		if step {
 			m = run(t, m, key("enter"))
 		}
-		// `p` is not here: in this view it peeks (read-only), and has its own tests.
-		for _, k := range []string{"r", "s", "d", "D", "F", "W", "c"} {
+		// `p` peeks and `d` deletes in this view; both have their own tests. `D` (down
+		// with volumes) must stay inert: a stray capital here must not take a stack down.
+		for _, k := range []string{"r", "s", "D", "F", "W", "c"} {
 			m = run(t, m, key(k))
 			if !strings.Contains(m.notice.text, "does not act on volumes") {
 				t.Errorf("focus step=%v key %s: expected guidance, got %q", step, k, m.notice.text)
@@ -365,11 +366,28 @@ func selectVolume(t *testing.T, m Model, name string) Model {
 	if m.focus != paneContainers {
 		m = run(t, m, key("enter"))
 	}
-	for range 20 {
-		if m.vols.table.sel == name {
-			return m
+	index := func(n string) int {
+		for i, r := range m.vols.table.rows() {
+			if r.Vol.Name == n {
+				return i
+			}
 		}
-		m = run(t, m, key("down"))
+		return -1
+	}
+	want := index(name)
+	if want < 0 {
+		t.Fatalf("volume %q is not listed", name)
+	}
+	for range len(m.vols.table.rows()) + 1 {
+		cur := index(m.vols.table.sel)
+		switch {
+		case cur == want:
+			return m
+		case cur < want:
+			m = run(t, m, key("down"))
+		default:
+			m = run(t, m, key("up"))
+		}
 	}
 	t.Fatalf("volume %q not reachable; at %q", name, m.vols.table.sel)
 	return m

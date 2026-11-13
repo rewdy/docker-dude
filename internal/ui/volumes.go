@@ -69,6 +69,8 @@ type volumesState struct {
 	err     string
 	source  compose.VolumeSource
 	loading bool // a listing is in flight; ticks do not stack another
+
+	deleting deleteRun // a deletion in flight
 }
 
 func (m Model) volumesFocused() bool { return m.mode == modeVolumes && m.focus == paneContainers }
@@ -181,7 +183,19 @@ func (m Model) volumeKey(k tea.KeyMsg) (Model, tea.Cmd, bool) {
 	case "p":
 		nm, cmd := m.peekKey()
 		return nm, cmd, true
-	case "r", "s", "d", "D", "F", "W", "c":
+	case " ":
+		nm, cmd := m.markKey()
+		return nm, cmd, true
+	case "a":
+		nm, cmd := m.markAllKey()
+		return nm, cmd, true
+	case "x":
+		nm, cmd := m.clearMarksKey()
+		return nm, cmd, true
+	case "d":
+		nm, cmd := m.deleteKey()
+		return nm, cmd, true
+	case "r", "s", "D", "F", "W", "c":
 		return m.warn(volumesKeyMsg), nil, true
 	}
 	return m, nil, false
