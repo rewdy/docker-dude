@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"github.com/charmbracelet/lipgloss"
 	"strings"
 	"testing"
 	"time"
@@ -223,7 +224,7 @@ func TestUnreadableComposeFilesRefuse(t *testing.T) {
 	// The list was loaded before the failure; fail only the pre-flight read.
 	fi.envErr = errors.New("could not read the compose files: moved")
 	m = run(t, m, key("f"))
-	if m.modal != nil || !m.notice.isErr || !strings.Contains(m.notice.text, "nothing was changed") {
+	if m.modal != nil || !m.notice.isErr || !strings.Contains(m.notice.text, "Nothing was changed") {
 		t.Fatalf("modal=%v notice=%+v", m.modal != nil, m.notice)
 	}
 	if len(fa.called()) != 0 {
@@ -505,5 +506,32 @@ func TestFailureNoticeKeyFactsFitAnEightyColumnLine(t *testing.T) {
 	m2 = run(t, m2, key("y"))
 	if strings.Contains(stripANSI(m2.statusLine()), "untouched") {
 		t.Errorf("recreate failure claimed the container was untouched: %q", m2.statusLine())
+	}
+}
+
+// The status line is one row and is cut at the screen edge. The outcome ("nothing
+// was changed") has to be the first thing in a refusal, not something that
+// disappears at the right edge after a long explanation.
+func TestRefusalLeadsWithTheOutcomeAndSurvivesEightyColumns(t *testing.T) {
+	long := "GITLAB_DEPENDENCY_PROXY"
+	for _, tc := range []struct {
+		name, key, outcome string
+	}{{"make fresh", "F", "Nothing was changed."}, {"wizard", "W", "Nothing was removed."}} {
+		m, _, fi, _ := freshHarness(t)
+		m = m.WithWipe(&fakeWipe{info: wipeInfo(true)})
+		fi.env["vylor-chat-api"] = compose.EnvProblem{Unset: []string{long}}
+		m = run(t, m, tea.WindowSizeMsg{Width: 80, Height: 24})
+		m = run(t, m, key(tc.key))
+
+		status := stripANSI(m.statusLine())
+		if !strings.HasPrefix(status, tc.outcome) {
+			t.Errorf("%s: the outcome must come first: %q", tc.name, status)
+		}
+		if !strings.Contains(status, long[:12]) {
+			t.Errorf("%s: the variable name must be visible at 80 columns: %q", tc.name, status)
+		}
+		if lipgloss.Width(status) > 80 {
+			t.Errorf("%s: status is %d wide", tc.name, lipgloss.Width(status))
+		}
 	}
 }

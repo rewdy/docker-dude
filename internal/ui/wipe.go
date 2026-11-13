@@ -111,16 +111,17 @@ func (m Model) onWipePrep(msg wipePrepMsg) (Model, tea.Cmd) {
 		return m, nil
 	}
 	refuse := func(text string) (Model, tea.Cmd) {
-		m.notice = notice{text: text + " Nothing was removed.", isErr: true}
+		m.notice = notice{text: text, isErr: true}
 		return m, nil
 	}
+	const outcome = "Nothing was removed."
 	switch {
 	case msg.envErr != nil:
-		return refuse("Could not read the compose files, so the stack could not be started again: " + firstLineOf(msg.envErr.Error()))
+		return refuse(outcome + " The compose files could not be read, so the stack could not be started again: " + firstLineOf(msg.envErr.Error()))
 	case !msg.env.OK():
-		return refuse(msg.env.Short())
+		return refuse(refusalText(msg.env, outcome))
 	case msg.imgErr != nil:
-		return refuse("Could not read the stack's images: " + firstLineOf(msg.imgErr.Error()))
+		return refuse(outcome + " Could not read the stack's images: " + firstLineOf(msg.imgErr.Error()))
 	}
 	m.modal = newWizard(msg.stack, msg.images, msg.info, func(p compose.Plan, w compose.Wipe, kept []compose.Kept) tea.Cmd {
 		return func() tea.Msg { return startWipeMsg{stack: msg.stack, plan: p, wipe: w, kept: kept} }

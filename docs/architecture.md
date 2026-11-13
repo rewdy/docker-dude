@@ -54,3 +54,18 @@ Each statement below was observed against the real CLI; the fixtures are in `int
 ### Opt-in tests that touch the network
 
 `DD_E2E_NET=1 go test ./internal/compose -run Live` checks real registries, read-only.
+
+### Wiping a stack
+
+- **`down --rmi all` untags images other projects use.** Probed with a throwaway image: the tag disappears and the other project must re-pull, and the dry run does not say which images are shared. The wizard removes images one at a time with `docker image rm` and first asks Docker which containers outside the stack (by compose project label, not by name) use each image; those images are kept and listed. If that check fails the image is kept.
+- **`down --rmi local` is project-scoped** (it removed only the stack's own dangling images and left another project's), but explicit removal is used so the preview shows every command.
+- **Volume sizes come from `docker system df -v`**, matched by the compose project label. An empty volume reports `0B`; a size that cannot be parsed makes the total unknown rather than zero (`df_v.json`, `df_totals.ndjson`).
+- **The build cache is machine-wide.** `docker builder prune -f` affects every project, so the wizard says so beside the option and in its explainer.
+- **The stack's files are captured before the first destructive step.** The stack leaves `compose ls` the moment its containers are removed, so later steps (fetch, start) could not find it otherwise.
+- **Nothing is removed unless starting again can work.** The environment check and image listing run first; an unset variable refuses before any state changes.
+
+### Terminal behaviour found by driving the real binary
+
+- A command inside an explainer card is wrapped between words with a `\` continuation, never mid-flag, so it can still be pasted. Cards taller than the room scroll and mark the end, rather than cropping the fix command.
+- The status line is one row and is cut at the right edge, so refusals and failures state the outcome first ("Nothing was changed.") and the cause after.
+- Destructive prompts and the interruption notes are pinned: only the command list shrinks on a short terminal. Below 17 rows the full banner collapses to a one-line title so the screen never scrolls.

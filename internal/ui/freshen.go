@@ -115,11 +115,11 @@ func (m Model) onFreshPrep(msg freshPrepMsg) (Model, tea.Cmd) {
 	}
 	switch {
 	case msg.envErr != nil:
-		return fail("Could not read the compose files, so nothing was changed: " + firstLineOf(msg.envErr.Error()))
+		return fail("Nothing was changed. The compose files could not be read: " + firstLineOf(msg.envErr.Error()))
 	case !msg.env.OK():
-		return fail(msg.env.Short() + " Nothing was changed.")
+		return fail(refusalText(msg.env, "Nothing was changed."))
 	case msg.imgErr != nil:
-		return fail("Could not read the stack's images, so nothing was changed: " + firstLineOf(msg.imgErr.Error()))
+		return fail("Nothing was changed. The stack's images could not be read: " + firstLineOf(msg.imgErr.Error()))
 	}
 
 	plan := compose.MakeFresh(msg.stack, msg.images, msg.services, false)
@@ -259,4 +259,11 @@ func failureText(plan compose.Plan, completed int, failed *runner.Result) string
 		head += fmt.Sprintf(", %d step(s) not run", left)
 	}
 	return head + ". " + explain.Failure(failed.Stderr)
+}
+
+// refusalText states the outcome first, then the cause. The status line is one
+// row and cuts off at the right edge, so "nothing was changed" must come before
+// the explanation, not after it.
+func refusalText(p compose.EnvProblem, outcome string) string {
+	return outcome + " " + p.Short()
 }

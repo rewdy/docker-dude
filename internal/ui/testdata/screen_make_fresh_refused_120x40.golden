@@ -36,5 +36,5 @@ no commands run yet - actions appear here as real docker commands
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
 · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · 
-Variable GITLAB_DEPENDENCY_PROXY is not set: pulls, builds and recreates are disabled until docker-dude is started with…
+Nothing was changed. Variable GITLAB_DEPENDENCY_PROXY is not set: pulls, builds and recreates are disabled until docker…
 ↑↓ select  f make fresh  F fresh: all  c re-check  i containers  tab stacks  ? explain  q quit
