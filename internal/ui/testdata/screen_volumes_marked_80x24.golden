@@ -5,7 +5,7 @@
                                                  
 
 STACKS ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱ VOLUMES - all, by size ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
-> vylor-chat-api  4 up 7 marked | 8 volume(s), 2.8GB+ (1 unknown), all unused   
+> vylor-chat-api  4 up 7 marked | 8 volume(s), 2.8GB+ (1 unknown), 1 in use     
   other-stack     2 up   VOLUME        STATUS                 SIZE     OWNER    
   stopped-one     0 up x fabric3-wor…  unused                 1.9GB    -        
 · · · · · · · · · · ·  x vscode        unused                 737MB    -        

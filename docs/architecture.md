@@ -88,3 +88,10 @@ Each statement below was observed against the real CLI; fixtures are in `interna
 ### Opt-in test against real volumes
 
 `DD_E2E_VOLUMES=ddv-live-data,ddv-live-used,ddv-live-empty go test ./internal/compose -run VolumesLive` lists, peeks and removes throwaway volumes. Every name must start with `ddv-` or the test stops, so it cannot touch a real volume.
+
+### Found by driving the real binary against a real machine
+
+- **A table wider than its pane pushes the whole screen past the terminal edge.** The volumes table fit at 80 columns but was 60 wide in a 27-column pane (a 50-column terminal). Columns now drop AGE, OWNER and SIZE first, then the volume name shrinks to a floor, then STATUS, so a row is never wider than its pane.
+- **A long warning can push the confirmation prompt off the screen.** lipgloss wraps a long row inside the box after the row budget was spent, so the box grew and the prompt fell off the bottom. Modal rows are wrapped before they are budgeted (`fitRowsW`), so only the volume list shrinks and the warning and typed prompt always stay.
+- **"all unused" must be a claim about the volumes, not about two matching byte totals.** An empty volume in use leaves the unused total equal to the total; the summary said "all unused" with a volume in use. It now says `1 in use`.
+- **A driver that sends keys must be unable to send a destructive one against the wrong target.** The end-to-end drive filters to its own throwaway stack first and aborts if the filter is ever not that stack or a real volume appears on screen; the read-only drive against the real machine can only send keys from a fixed read-only set.

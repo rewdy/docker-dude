@@ -168,7 +168,7 @@ func TestTotalsFollowTheFilter(t *testing.T) {
 func TestTotalsWithAnUnknownSizeAreALowerBoundNotAnExactFigure(t *testing.T) {
 	tb := newVolTable() // "mystery" has an unknown size
 	s := tb.summary()
-	if !strings.Contains(s, "8 volume(s), 2.8GB+ (1 unknown), all unused") {
+	if !strings.Contains(s, "8 volume(s), 2.8GB+ (1 unknown), 1 in use") {
 		t.Fatalf("got %q", s)
 	}
 	if strings.HasSuffix(strings.Split(s, ",")[1], "unknown") && !strings.Contains(s, "+") {
@@ -434,5 +434,36 @@ func TestMarkedCountComesFirstSoANarrowPaneCannotCutIt(t *testing.T) {
 	out := tb.view(40, 10, theme.Unicode, true)
 	if !strings.Contains(strings.Split(out, "\n")[0], "1 marked") {
 		t.Fatalf("the count must survive a 40-column pane:\n%s", out)
+	}
+}
+
+// The wording is a claim about the volumes. A 0B volume in use leaves the two byte
+// totals identical, which once made the summary say "all unused" with a volume in
+// use. Found by reading the real machine through the app.
+func TestSummaryNeverSaysAllUnusedWhileAVolumeIsInUse(t *testing.T) {
+	tb := newVolumeTable()
+	tb.setVolumes([]compose.Volume{
+		{Name: "a", Size: sz(100), UsageKnown: true},
+		{Name: "b", Size: sz(0), UsageKnown: true, Links: 1}, // in use, empty: totals stay equal
+	}, nil)
+	got := tb.summary()
+	if strings.Contains(got, "all unused") || !strings.Contains(got, "1 in use") {
+		t.Fatalf("got %q", got)
+	}
+	if got != "2 volume(s), 100B, 1 in use" {
+		t.Fatalf("got %q", got)
+	}
+	// With a volume in use that holds data, the totals differ and are both stated.
+	tb.setVolumes([]compose.Volume{
+		{Name: "a", Size: sz(100), UsageKnown: true},
+		{Name: "b", Size: sz(40), UsageKnown: true, Links: 1},
+	}, nil)
+	if got := tb.summary(); got != "2 volume(s), 140B, 100B unused" {
+		t.Fatalf("got %q", got)
+	}
+	// With nothing in use, it is true to say so.
+	tb.setVolumes([]compose.Volume{{Name: "a", Size: sz(100), UsageKnown: true}}, nil)
+	if got := tb.summary(); got != "1 volume(s), 100B, all unused" {
+		t.Fatalf("got %q", got)
 	}
 }

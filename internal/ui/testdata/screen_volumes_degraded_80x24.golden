@@ -6,7 +6,7 @@
 
 STACKS ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱ VOLUMES - all, by size ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
 > vylor-chat-api  4 up Sizes unavailable: docker system df -v failed. Names and…
-  other-stack     2 up 8 volume(s), 2.8GB+ (1 unknown), all unused              
+  other-stack     2 up 8 volume(s), 2.8GB+ (1 unknown), 1 in use                
   stopped-one     0 up   VOLUME        STATUS                 SIZE     OWNER    
 · · · · · · · · · · ·    fabric3-wor…  unused                 1.9GB    -        
 · · · · · · · · · · ·    vscode        unused                 737MB    -        

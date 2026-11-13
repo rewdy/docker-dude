@@ -247,11 +247,21 @@ func (t *volumeTable) summary() string {
 	rows := t.rows()
 	all, unused := t.summarise()
 	s := fmt.Sprintf("%d volume(s), %s", len(rows), all.Human())
-	// The same figure twice is noise, so compare what is shown, not the struct:
-	// Summarise counts unknown sizes separately for each total.
+	// "all unused" is a claim about the volumes, not about two byte totals that
+	// happen to match: a 0B volume in use leaves them equal. So it is said only when
+	// no listed volume is in use; otherwise, if the totals are the same figure, the
+	// count of volumes in use is what is worth saying.
+	inUse := 0
+	for _, r := range rows {
+		if r.Vol.InUse() {
+			inUse++
+		}
+	}
 	switch {
-	case unused.Human() == all.Human():
+	case inUse == 0 && unused.Human() == all.Human():
 		s += ", all unused"
+	case unused.Human() == all.Human():
+		s += fmt.Sprintf(", %d in use", inUse)
 	default:
 		s += ", " + unused.Human() + " unused"
 	}
