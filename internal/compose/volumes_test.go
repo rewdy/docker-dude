@@ -354,3 +354,29 @@ func TestTotalSizes(t *testing.T) {
 		t.Fatalf("no volumes: a known zero: %+v %+v", all, unused)
 	}
 }
+
+func TestSummariseIsALowerBoundWhenSizesAreUnknown(t *testing.T) {
+	vs := []Volume{
+		{Name: "a", Size: Size{100, true}, UsageKnown: true},
+		{Name: "b", Size: Size{50, true}, UsageKnown: true, Links: 1},
+		{Name: "c", UsageKnown: true},           // unused, size unknown
+		{Name: "d", UsageKnown: true, Links: 1}, // in use, size unknown
+	}
+	all, unused := Summarise(vs)
+	if all.Known != 150 || all.Unknown != 2 || !all.AtLeast {
+		t.Fatalf("all: %+v", all)
+	}
+	if unused.Known != 100 || unused.Unknown != 1 {
+		t.Fatalf("an unknown in-use volume must not count against the unused total: %+v", unused)
+	}
+	if got := all.Human(); got != "150B+ (2 unknown)" {
+		t.Fatalf("human: %q", got)
+	}
+	exact, _ := Summarise(vs[:2])
+	if exact.AtLeast || exact.Human() != "150B" {
+		t.Fatalf("with every size known the figure is exact: %+v %q", exact, exact.Human())
+	}
+	if none, _ := Summarise(nil); none.Human() != "0B" {
+		t.Fatalf("no volumes: %q", none.Human())
+	}
+}

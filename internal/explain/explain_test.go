@@ -12,6 +12,7 @@ func TestEveryKeyHasAnExplainer(t *testing.T) {
 	all = append(all, PaneKeys...)
 	all = append(all, StatusKeys...)
 	all = append(all, WizardKeys...)
+	all = append(all, VolumeKeys...)
 	all = append(all, EnvUnset, HealthUnhealthy, HealthStarting, ContainerRun)
 
 	for _, k := range all {
@@ -35,6 +36,9 @@ func TestNoOrphanEntries(t *testing.T) {
 		known[k] = true
 	}
 	for _, k := range WizardKeys {
+		known[k] = true
+	}
+	for _, k := range VolumeKeys {
 		known[k] = true
 	}
 	for _, k := range []string{EnvUnset, HealthUnhealthy, HealthStarting, ContainerRun} {
@@ -194,5 +198,34 @@ func TestWizardExplainersWarnAboutScopeAndData(t *testing.T) {
 	}
 	if o, _ := For(WizardOverview); !strings.Contains(o.Body, "stack name") {
 		t.Errorf("overview must mention the typed confirmation: %s", o.Body)
+	}
+}
+
+// The cards the spec requires must say what it requires.
+func TestVolumeExplainersSayWhatTheSpecRequires(t *testing.T) {
+	get := func(k string) string { e, _ := For(k); return e.Body }
+	if b := get(VolStackDown); !strings.Contains(b, "stack") || !strings.Contains(b, "begin empty") || !strings.Contains(b, "database") {
+		t.Errorf("stack-down must warn it may be a stopped stack's database: %s", b)
+	}
+	if b := get(VolUnlabelled); !strings.Contains(b, "peek") && !strings.Contains(b, "Press p") {
+		t.Errorf("unlabelled must point at peek: %s", b)
+	}
+	if b := get(VolUnlabelled); !strings.Contains(b, "cannot say who made it") {
+		t.Errorf("unlabelled must say why Docker cannot tell: %s", b)
+	}
+	if b := get(VolInUse); !strings.Contains(b, "stopped") || !strings.Contains(b, "refuse") {
+		t.Errorf("in use must say stopped containers count and Docker refuses: %s", b)
+	}
+	if b := get(VolPeek); !strings.Contains(b, "read-only") || !strings.Contains(b, "never downloads") || !strings.Contains(b, "no network") {
+		t.Errorf("peek must state its safety properties: %s", b)
+	}
+	d := get(VolDelete)
+	for _, w := range []string{"permanently", "no undo", "exact name", "number", "one at a time"} {
+		if !strings.Contains(d, w) {
+			t.Errorf("delete card missing %q: %s", w, d)
+		}
+	}
+	if strings.Contains(strings.ToLower(d), "prune") {
+		t.Errorf("the app never prunes; the card must not suggest it: %s", d)
 	}
 }

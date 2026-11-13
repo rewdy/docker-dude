@@ -107,7 +107,10 @@ type Model struct {
 	log   []LogEntry
 	modal modal // open overlay (explainer, confirmation); owns the keyboard while set
 
-	mode         viewMode // containers table or images table in the right pane
+	mode         viewMode // containers, images or volumes in the right pane
+	prevMode     viewMode // the view to return to when the volumes view closes
+	vols         volumesState
+	volSrc       VolumeSource // nil disables the volumes view
 	images       imagesTable
 	imagesLoaded bool
 	imagesErr    string
@@ -136,7 +139,8 @@ func Default() Model {
 	return New(ComposeBackend{Ex: ex}, RealClock{}, theme.DetectGlyphs()).
 		WithActions(ComposeActions{Ex: ex}).
 		WithImages(ComposeImages{Ex: ex}, fresh.NewChecker(ex, nil)).
-		WithWipe(ComposeWipe{Ex: ex})
+		WithWipe(ComposeWipe{Ex: ex}).
+		WithVolumes(ComposeVolumes{Ex: ex})
 }
 
 // Init runs the first preflight and schedules the refresh loop.
@@ -174,7 +178,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.preflight != nil {
 			return m, tea.Batch(m.preflightCmd(), next) // auto-recover once Docker is back
 		}
-		return m, tea.Batch(m.startPoll(), next)
+		cmds := []tea.Cmd{m.startPoll(), next}
+		if m.mode == modeVolumes {
+			cmds = append(cmds, m.loadVolumesCmd()) // df -v runs only while the view is open
+		}
+		return m, tea.Batch(cmds...)
 
 	case stacksMsg:
 		if msg.err != nil {
@@ -209,6 +217,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case startedMsg:
 		return m.onStarted(msg)
+
+	case volumesMsg:
+		return m.onVolumes(msg)
 
 	case imagesMsg:
 		return m.onImages(msg)
@@ -268,12 +279,19 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
+	if m.mode == modeVolumes {
+		if nm, cmd, handled := m.volumeKey(k); handled {
+			return nm, cmd
+		}
+	}
 	switch k.String() {
 	case "?":
 		m.modal = newExplainerWith(m.explainVars(), m.explainKeys()...)
 		return m, nil
 	case "i":
 		return m.toggleImages()
+	case "v":
+		return m.toggleVolumes()
 	case "c":
 		if m.mode == modeImages {
 			return m.recheck()
@@ -328,9 +346,12 @@ func (m Model) handleKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) move(delta int) (tea.Model, tea.Cmd) {
 	if m.focus == paneContainers {
-		if m.mode == modeImages {
+		switch m.mode {
+		case modeImages:
 			m.images.move(delta)
-		} else {
+		case modeVolumes:
+			return m.volumeMove(delta)
+		default:
 			m.table.move(delta)
 		}
 		return m, nil
@@ -406,6 +427,9 @@ func (m *Model) loadContainersCmd() tea.Cmd {
 // explainKeys returns the explainer cards for the focused item, most specific
 // first, so `?` on a paused container shows its state before the pane.
 func (m Model) explainKeys() []string {
+	if m.mode == modeVolumes {
+		return m.volumeExplainKeys()
+	}
 	if m.mode == modeImages && m.focus == paneContainers {
 		return m.imageExplainKeys()
 	}
@@ -450,15 +474,24 @@ func (m Model) render() string {
 
 	selName := m.stacks.selectedName()
 	rightTitle := "CONTAINERS"
-	if m.mode == modeImages {
+	switch m.mode {
+	case modeImages:
 		rightTitle = "IMAGES"
+	case modeVolumes:
+		rightTitle = "VOLUMES"
+		if m.vols.table != nil {
+			rightTitle = m.vols.table.title()
+		}
 	}
-	if selName != "" {
+	if selName != "" && m.mode != modeVolumes { // volumes are machine-wide, not the stack's
 		rightTitle += " - " + selName
 	}
 	rightBody := m.table.view(rightW, bodyH, m.glyphs, m.focus == paneContainers)
-	if m.mode == modeImages {
+	switch m.mode {
+	case modeImages:
 		rightBody = m.imagesBody(rightW, bodyH)
+	case modeVolumes:
+		rightBody = m.volumesBody(rightW, bodyH)
 	}
 	left := lipgloss.JoinVertical(lipgloss.Left,
 		titleBar("STACKS", leftW, m.glyphs, m.focus == paneStacks),

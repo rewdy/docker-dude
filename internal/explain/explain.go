@@ -44,6 +44,20 @@ const (
 
 	EnvUnset = "env:unset"
 
+	PaneVolumes = "pane:volumes"
+
+	VolUnused    = "volume:unused"
+	VolInUse     = "volume:in-use"
+	VolStackDown = "volume:stack-down"
+	VolUnknown   = "volume:unknown"
+
+	VolUnlabelled = "volume:unlabelled"
+	VolAnonymous  = "volume:anonymous"
+	VolFilters    = "volume:filters"
+	VolPeek       = "volume:peek"
+	VolDelete     = "volume:delete"
+	VolMarks      = "volume:marks"
+
 	WizardOverview = "wizard:overview"
 	WizardImages   = "wizard:images"
 	WizardVolumes  = "wizard:volumes"
@@ -63,6 +77,10 @@ var StateKeys = []string{StateRunning, StatePaused, StateExited, StateRestart, S
 
 // PaneKeys lists every pane key.
 var PaneKeys = []string{PaneStacks, PaneContainers, PaneLog, PaneImages}
+
+// VolumeKeys lists every volume explainer key.
+var VolumeKeys = []string{PaneVolumes, VolUnused, VolInUse, VolStackDown, VolUnknown,
+	VolUnlabelled, VolAnonymous, VolFilters, VolPeek, VolDelete, VolMarks}
 
 // WizardKeys lists every fresh-start wizard key.
 var WizardKeys = []string{WizardOverview, WizardImages, WizardVolumes, WizardCache, WizardOrder}
@@ -98,6 +116,20 @@ var entries = map[string]Entry{
 	StatusRecreate:  {"Pulled, not recreated", "A newer image is already on your machine, but this container was started from the previous one. Restarting does not switch images; recreating does:\n\n  {compose} up -d --no-deps {service}"},
 	StatusUnknown:   {"Unknown", "The registry could not be checked ({reason}), so the age is the only indicator. A very old image is worth refreshing; a recent one probably is not stale."},
 	StatusNotOnDisk: {"Not on disk", "This image has not been pulled or built on this machine yet. Starting the stack fetches it:\n\n  {compose} up -d {service}"},
+
+	PaneVolumes: {"Volumes", "Every Docker volume on this machine, not just the selected stack's. A volume is where a container keeps data that must outlive it: databases, uploads, caches. The > marks volumes that belong to the stack selected on the left."},
+
+	VolUnused:    {"Unused", "No container, running or stopped, refers to this volume, so Docker would let you delete it. Unused does not mean worthless: a stopped project's database looks exactly like this. If you are not sure what it holds, press p to peek inside first."},
+	VolInUse:     {"In use", "A container refers to this volume, running or stopped, so Docker will refuse to delete it and docker-dude will not offer to. To free it, remove the container first (down the stack), then come back."},
+	VolStackDown: {"Unused, stack is down", "Nothing uses this volume, and the stack that owns it has no containers right now. That is the usual shape of a stopped project's database or uploads: deleting it means starting that stack again will begin empty. Peek first if you are not sure."},
+	VolUnknown:   {"Usage unknown", "Docker did not say whether anything uses this volume (the detailed listing failed), so it is treated as possibly in use. Re-open the view to try again."},
+
+	VolUnlabelled: {"No owner", "Docker records which compose project made a volume in a label. This one has none, so docker-dude cannot say who made it: it was created by hand, by another tool, or by an older compose. Press p to peek at what is inside; the file names usually settle it."},
+	VolAnonymous:  {"Anonymous volume", "A volume Docker named itself (a 64-character hex string) because a container asked for storage without giving it a name, often from a VOLUME line in an image. They pile up quietly and are rarely worth keeping once their container is gone."},
+	VolFilters:    {"Filters and sorting", "f cycles the filter: all, unused, anonymous, then each stack that owns volumes. o cycles the order: size, age, name. The title shows what is active and the totals follow the filter, so the unused filter sorted by size answers how much you can reclaim and where."},
+	VolPeek:       {"Peek", "Lists the top-level files and folders of a volume with their sizes, largest first. It starts a throwaway container with the volume mounted read-only and no network, then removes it, so nothing in the volume can change and it is safe on a volume that is in use. It needs a small image you already have (busybox or alpine) and never downloads one."},
+	VolDelete:     {"Deleting volumes", "Deleting a volume permanently erases its data; there is no undo. Only volumes that are not in use can be deleted. Empty volumes need one keypress. A volume with data needs its exact name typed. Several volumes with data need their number typed, and the list shows every one first. Volumes are removed one at a time, so one failing never stops the rest."},
+	VolMarks:      {"Marking", "space marks a volume, a marks every listed unused volume, x clears the marks. Marked volumes stay marked when you change the filter, but only the ones currently listed are deleted. Volumes in use cannot be marked."},
 
 	WizardOverview: {"Fresh start", "Throws away what you tick and rebuilds the stack from scratch. Containers and networks are always removed. Everything else is your choice, and anything that deletes data or images needs the stack name typed to confirm. Use it when a service keeps running something old and a simple refresh did not help."},
 	WizardImages:   {"Images", "Removes the images this stack uses so they are fetched again. An image another project's container is using is kept and listed, so this never pulls an image out from under something else. If you only want a newer image, Make fresh (f) is lighter: it keeps everything else."},

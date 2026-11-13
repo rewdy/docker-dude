@@ -20,6 +20,8 @@ Green means running or success, amber caution, red destructive or error.
 
 In the images view the status column uses the same meanings: green `current`, amber `newer available` and `pulled, not recreated`, red `not on disk`, blue `built locally`, and dim `unknown` (amber once the image is over 60 days old with no registry answer).
 
+In the volumes view the status column uses the same meanings: green `in use`, amber `unused, stack is down`, mint `unused`, dim `unknown`; an unknown size is amber because it is treated as data, and an empty (0B) volume is dim.
+
 ## Background
 
 Every screen is painted edge to edge on `base` (`#0B1F33`), so the app reads the same whatever the user's terminal theme is (`theme.Paint`). Each line is padded to the terminal width and the screen to its height, and the background is re-applied after every style reset so no segment falls back to the terminal's own colour. With colour off (`NO_COLOR`, non-TTY) nothing is painted.

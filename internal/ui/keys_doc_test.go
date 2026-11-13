@@ -17,7 +17,12 @@ func TestReadmeKeymapCoversAdvertisedKeys(t *testing.T) {
 	readme := string(b)
 
 	m, _, _ := withImages(t)
-	states := []Model{m, run(t, m, key("tab")), run(t, m, key("i"))}
+	m = m.WithVolumes(&fakeVolumes{vols: sampleVolumes()})
+	vm := run(t, m, key("v"))
+	states := []Model{
+		m, run(t, m, key("tab")), run(t, m, key("i")),
+		vm, run(t, vm, key("enter")), // volumes view, from each pane
+	}
 	for _, st := range states {
 		for _, h := range st.hints() {
 			k := h.key

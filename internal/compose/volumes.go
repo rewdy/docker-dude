@@ -278,3 +278,41 @@ func TotalSizes(vols []Volume) (all, unused Size) {
 	}
 	return all, unused
 }
+
+// SizeSummary is a total that stays honest and useful when some sizes are
+// unknown: the sum of the known ones, how many were unknown, and whether the
+// figure is therefore only a lower bound. "unknown" for the whole total would
+// throw away every size that is known.
+type SizeSummary struct {
+	Known   int64 // sum of the sizes that are known
+	Unknown int   // volumes whose size is unknown
+	AtLeast bool  // true when Unknown > 0: the real total is at least Known
+}
+
+// Human renders it: "3.6GB", or "3.6GB+ (1 unknown)".
+func (s SizeSummary) Human() string {
+	h := Size{Bytes: s.Known, Known: true}.Human()
+	if s.Unknown == 0 {
+		return h
+	}
+	return fmt.Sprintf("%s+ (%d unknown)", h, s.Unknown)
+}
+
+// Summarise totals the volumes and, separately, the ones not in use.
+func Summarise(vols []Volume) (all, unused SizeSummary) {
+	for _, v := range vols {
+		add := func(s *SizeSummary) {
+			if v.Size.Known {
+				s.Known += v.Size.Bytes
+			} else {
+				s.Unknown++
+				s.AtLeast = true
+			}
+		}
+		add(&all)
+		if !v.InUse() {
+			add(&unused)
+		}
+	}
+	return all, unused
+}

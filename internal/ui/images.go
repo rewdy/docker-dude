@@ -20,6 +20,7 @@ type viewMode int
 const (
 	modeContainers viewMode = iota
 	modeImages
+	modeVolumes
 )
 
 // ImageSource reads image facts. Reads only: nothing here changes Docker state.

@@ -12,11 +12,11 @@
 
 ## 2. Volumes table
 
-- [ ] 2.1 Build the volumes table (name, owner, status, size, age, mark column) with width-responsive columns that never truncate STATUS, anonymous names shortened, and the selected stack's volumes marked; verify golden output at 120, 80 and 50 columns
-- [ ] 2.2 Implement filters (all, unused, anonymous, per stack), sort (size, age, name), defaults and totals for listed and listed-unused; verify model tests for each filter and sort, totals following the filter, and selection kept by name across a re-sort and refresh
-- [ ] 2.3 Wire the `v` key to toggle the view, restoring the previous view, stack and selection, with the poll running only while it is open; verify model tests for toggling, no `df -v` call while closed, and the empty state
-- [ ] 2.4 Add volume explainers (each status, unlabelled, anonymous, stack-down, filters, peek, deletion) with exact commands, and extend the explainer coverage test; verify the test fails if a status has no entry
-- [ ] 2.5 Update the README keymap and `docs/theme.md` for the view; verify the existing README-keys-match-hints test passes with the new keys
+- [x] 2.1 Build the volumes table (name, owner, status, size, age, mark column) with width-responsive columns that never truncate STATUS, anonymous names shortened, and the selected stack's volumes marked; verify golden output at 120, 80 and 50 columns
+- [x] 2.2 Implement filters (all, unused, anonymous, per stack), sort (size, age, name), defaults and totals for listed and listed-unused; verify model tests for each filter and sort, totals following the filter, and selection kept by name across a re-sort and refresh
+- [x] 2.3 Wire the `v` key to toggle the view, restoring the previous view, stack and selection, with the poll running only while it is open; verify model tests for toggling, no `df -v` call while closed, and the empty state
+- [x] 2.4 Add volume explainers (each status, unlabelled, anonymous, stack-down, filters, peek, deletion) with exact commands, and extend the explainer coverage test; verify the test fails if a status has no entry
+- [x] 2.5 Update the README keymap and `docs/theme.md` for the view; verify the existing README-keys-match-hints test passes with the new keys
 
 ## 3. Peek
 

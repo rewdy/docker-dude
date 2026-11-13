@@ -42,6 +42,8 @@ Every action runs a real `docker compose` command and shows it in the log at the
 | `D` | down and delete volumes: preview, then type the stack name |
 | `s` | open a shell in the selected container (`exit` returns here) |
 | `i` | switch the right pane between containers and **images** |
+| `v` | switch the right pane to **volumes** (every volume on the machine) |
+| `f` / `o` | (volumes view) cycle the filter / the sort order |
 | `c` | (images view) re-check every image against its registry |
 | `f` | make the selected service fresh: fetch a current image, then recreate its container |
 | `F` | make every service of the stack fresh |
@@ -134,6 +136,22 @@ Sizes are shown next to each option, or `unknown` if they could not be read. Any
 - **Images used elsewhere are kept.** An image that a container outside the stack uses is never removed (it would break the other project); it is listed as kept with the reason. If that cannot be checked the image is kept.
 - **Nothing is removed unless starting again can work.** The compose files and their variables are checked first; an unset variable refuses the wizard before anything is touched.
 - **After a failure part-way,** the stack may be down. The result says so and shows the exact failed command.
+
+## Volumes view
+
+Press `v` to see every Docker volume on the machine, not only the selected stack's. The selected stack's volumes are marked with `>`.
+
+| Column | Meaning |
+|---|---|
+| `VOLUME` | the volume's name; anonymous (64-character hex) volumes read `(anon) abc123def456…` |
+| `STATUS` | `in use` (a container, running or stopped, refers to it), `unused`, or `unused, stack is down` (its owning stack has no containers: often a stopped project's database) |
+| `SIZE` | as Docker reports it, or `unknown` (never shown as zero) |
+| `OWNER` | the compose stack that made it, or `-` when Docker recorded none |
+| `AGE` | time since it was created |
+
+`f` cycles the filter (all, unused, anonymous, then each stack that owns volumes) and `o` the sort (size, age, name). The totals under the title follow the filter, so *unused* sorted by size shows what can be reclaimed. When some sizes are unknown the total reads like `2.8GB+ (1 unknown)`, a lower bound, never a smaller number presented as exact.
+
+Sizes come from `docker system df -v`, which runs only while this view is open. If it fails, names and usage are still shown with every size unknown, and the view says why.
 
 ## Layout
 

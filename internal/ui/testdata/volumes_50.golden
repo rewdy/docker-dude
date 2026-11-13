@@ -1,0 +1,14 @@
+8 volume(s), 2.8GB+ (1 unknown), 2.8GB+ (1 unknow…
+  VOLUME            STATUS                 SIZE   
+  fabric3-workspa…  unused                 1.9GB  
+  vscode            unused                 737MB  
+  litellm_postgre…  unused, stack is down  69MB   
+  (anon) aaaaaaaa…  unused                 66MB   
+> web_cache         in use                 48MB   
+  (anon) bbbbbbbb…  unused                 0B     
+> web_empty         unused                 0B     
+  mystery           unused                 unknown
+· · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · 
+· · · · · · · · · · · · · · · · · · · · · · · · · 

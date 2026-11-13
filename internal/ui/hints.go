@@ -61,6 +61,14 @@ func (m Model) hints() []hint {
 	if m.preflight != nil {
 		return []hint{{"r", "retry"}, {"q", "quit"}}
 	}
+	if m.mode == modeVolumes {
+		move := hint{"enter", "volumes"}
+		sel := "select stack"
+		if m.focus == paneContainers {
+			move, sel = hint{"esc", "stacks"}, "select"
+		}
+		return []hint{{"↑↓", sel}, {"f", "filter"}, {"o", "sort"}, {"v", "back"}, move, {"?", "explain"}, {"q", "quit"}}
+	}
 	if m.mode == modeImages {
 		move := hint{"enter", "images"} // on the stacks: step into the list
 		sel := "select stack"
