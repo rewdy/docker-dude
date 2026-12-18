@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/explain"
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/explain"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 var t0 = time.Date(2026, 11, 12, 12, 0, 0, 0, time.UTC)

@@ -9,7 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/compose"
 )
 
 type volScreen func(t *testing.T, m Model, fp *fakePeeker, fr *fakeRemover) Model

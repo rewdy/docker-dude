@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // ServiceImage is what one service of a stack is running, from local facts only.

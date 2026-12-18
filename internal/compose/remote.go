@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Upstream is the outcome of comparing a local image with its registry.

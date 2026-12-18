@@ -3,7 +3,7 @@ package ui
 import (
 	"strings"
 
-	"docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/compose"
 )
 
 // shortImage drops registry host and namespaces: "reg:443/ns/nginx:alpine" -> "nginx:alpine".

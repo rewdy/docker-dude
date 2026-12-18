@@ -10,9 +10,9 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/runner"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 func okResult(args ...string) runner.Result {

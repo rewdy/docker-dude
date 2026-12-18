@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 func TestParseSize(t *testing.T) {

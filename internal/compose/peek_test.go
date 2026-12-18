@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 var fixedNow = func() time.Time { return time.Unix(1_700_000_000, 42) }

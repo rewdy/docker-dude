@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 func volByName(vs []Volume) map[string]Volume {

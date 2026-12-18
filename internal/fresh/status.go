@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/compose"
 )
 
 // Status is the single freshness verdict shown for a service.

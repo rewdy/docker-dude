@@ -7,7 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/ui"
+	"github.com/rewdy/docker-dude/internal/ui"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".

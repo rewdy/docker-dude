@@ -8,10 +8,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/explain"
-	"docker-dude/internal/runner"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/explain"
+	"github.com/rewdy/docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // volumesTimeout bounds one volume listing. `docker system df -v` is the slow

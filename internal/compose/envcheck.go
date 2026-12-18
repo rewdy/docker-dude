@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // EnvProblem describes why a stack's compose files cannot be acted on safely.

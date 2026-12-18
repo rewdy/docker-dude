@@ -9,8 +9,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // freshHarness is an images view over a stack with one pulled service (redis,

@@ -7,8 +7,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 func TestPlanModalPagesEveryCommand(t *testing.T) {

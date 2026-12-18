@@ -7,8 +7,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // peekCard shows what is inside a volume: its top-level entries, largest first,

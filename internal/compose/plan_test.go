@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 func planStack() Stack {

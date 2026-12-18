@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // stacksPane lists compose stacks with a selection cursor.

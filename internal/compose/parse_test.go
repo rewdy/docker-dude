@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 func fixture(t *testing.T, name string) []byte {

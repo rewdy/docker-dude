@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // TestVolumesLive runs listing, peek and removal against the real Docker CLI.

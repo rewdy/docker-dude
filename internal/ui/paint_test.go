@@ -7,7 +7,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/compose"
 )
 
 func trueColour(t *testing.T) {

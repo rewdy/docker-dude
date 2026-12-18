@@ -9,8 +9,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // screenStates builds every screen the images, make-fresh and wizard flows can

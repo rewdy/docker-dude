@@ -10,11 +10,11 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/explain"
-	"docker-dude/internal/fresh"
-	"docker-dude/internal/runner"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/explain"
+	"github.com/rewdy/docker-dude/internal/fresh"
+	"github.com/rewdy/docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // DefaultInterval is how often stack and container data refresh.

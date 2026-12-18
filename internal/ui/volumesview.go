@@ -9,9 +9,9 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/fresh"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/fresh"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // volFilter narrows the volumes list.

@@ -6,7 +6,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // infoModal is a read-only card, used for the result of a fresh start.

@@ -8,8 +8,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"docker-dude/internal/runner"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // LogEntry is one user-initiated command shown in the command log.

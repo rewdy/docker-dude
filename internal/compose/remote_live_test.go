@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // TestCheckUpstreamLive runs the check against the real docker CLI and registry.

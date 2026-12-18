@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Defaults from the design: a cap on concurrent registry requests, a per-check

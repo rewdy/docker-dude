@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 func TestActionArgv(t *testing.T) {

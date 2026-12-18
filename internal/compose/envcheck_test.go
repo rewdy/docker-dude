@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 const envKey = "compose -p dd-fx -f /tmp/dd-fx/compose.yaml --project-directory /tmp/dd-fx config --images"

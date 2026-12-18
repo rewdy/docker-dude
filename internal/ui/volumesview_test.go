@@ -8,8 +8,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 var volNow = time.Date(2026, 11, 13, 12, 0, 0, 0, time.UTC)

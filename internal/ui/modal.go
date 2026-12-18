@@ -7,8 +7,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/explain"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/explain"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // modal is an overlay that takes over the keyboard until it closes. The

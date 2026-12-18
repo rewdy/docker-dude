@@ -9,8 +9,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // fakeRemover records exactly which volumes it was asked to remove, and can be

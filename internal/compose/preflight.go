@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // MinComposeVersion is the oldest supported Compose v2 release.

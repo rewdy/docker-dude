@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 func remoteFake(ref string, r runner.Result) *runner.Fake {

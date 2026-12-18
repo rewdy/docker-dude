@@ -9,9 +9,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/explain"
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/explain"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // runState is a make-fresh plan in flight. Steps run one at a time so the status

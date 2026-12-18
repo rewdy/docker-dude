@@ -5,7 +5,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Target selects what an action applies to. An empty Service means the whole stack.

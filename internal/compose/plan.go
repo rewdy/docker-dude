@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // StepKind is what a plan step does.

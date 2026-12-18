@@ -6,7 +6,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // titleBar renders "TITLE ╱╱╱╱╱" across width. Focused panes use the blue accent.

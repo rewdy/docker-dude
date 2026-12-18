@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Container is one container of a compose stack.

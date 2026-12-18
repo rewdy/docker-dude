@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Volume is one Docker volume as the volumes view shows it.

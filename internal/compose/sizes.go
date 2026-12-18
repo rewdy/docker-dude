@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Size is a byte count that may be unknown. Unknown is not zero: the wizard

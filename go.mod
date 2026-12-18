@@ -1,4 +1,4 @@
-module docker-dude
+module github.com/rewdy/docker-dude
 
 go 1.24.13
 

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // PeekTimeout bounds a peek: listing a huge volume must not hang the app.

@@ -10,7 +10,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/compose"
 )
 
 // fakeImages serves canned image facts and environment checks.

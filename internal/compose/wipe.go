@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Wipe is what the fresh-start wizard has been asked to throw away.

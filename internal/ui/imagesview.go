@@ -7,9 +7,9 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/compose"
-	"docker-dude/internal/fresh"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/fresh"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // imageRow is one service in the images view: its local facts plus whatever the

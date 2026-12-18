@@ -6,7 +6,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // wrapLines wraps already-styled text to width and returns one element per

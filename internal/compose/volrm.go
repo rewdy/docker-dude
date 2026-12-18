@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // RemoveOutcome says what happened to one volume.

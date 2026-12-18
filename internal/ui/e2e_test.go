@@ -8,8 +8,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"docker-dude/internal/runner"
-	"docker-dude/internal/theme"
+	"github.com/rewdy/docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/theme"
 )
 
 // TestE2ERealDocker drives the real model against the real docker CLI. It only

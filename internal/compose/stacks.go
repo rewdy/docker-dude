@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"docker-dude/internal/runner"
+	"github.com/rewdy/docker-dude/internal/runner"
 )
 
 // Stack is one compose project as reported by `docker compose ls`.

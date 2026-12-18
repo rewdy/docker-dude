@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"docker-dude/internal/compose"
+	"github.com/rewdy/docker-dude/internal/compose"
 	"os"
 	"strings"
 	"testing"
