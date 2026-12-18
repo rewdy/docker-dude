@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows
 - Fresh-start wizard (`W`) with preview and typed confirmation.
 - Volumes view: every volume on the machine with owner, status, size and age; read-only peek; marked deletion with confirmation scaled to the data at risk.
 - `--version` flag.
+- MIT license.
 
 [Unreleased]: https://github.com/rewdy/docker-dude/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/rewdy/docker-dude/releases/tag/v0.1.0

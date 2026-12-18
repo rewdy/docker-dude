@@ -71,6 +71,10 @@ Every action runs a real `docker compose` command and shows it in the log at the
 
 Colour and glyph fallbacks are described in [docs/theme.md](docs/theme.md).
 
+## License
+
+[MIT](LICENSE)
+
 ## Development
 
 ```sh
