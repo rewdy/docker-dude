@@ -17,9 +17,14 @@ A terminal UI for Docker Compose that shows what is running and teaches the CLI 
 
 ## Install
 
+Download the archive for your platform (macOS or Linux, arm64 or amd64) from the GitHub releases page, check it against `checksums.txt`, unpack it and put `docker-dude` on your `PATH`.
+
+Or build from source:
+
 ```sh
 make build        # writes bin/docker-dude
 ./bin/docker-dude
+./bin/docker-dude --version
 ```
 
 ## Usage

@@ -701,3 +701,4 @@ FodyWeavers.xsd
 # pattern, so these override it (including "!path" re-includes).
 /docker-dude
 /bin/
+/dist/
