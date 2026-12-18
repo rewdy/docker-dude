@@ -16,9 +16,9 @@
 │    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
 │    --project-directory /w/api pull job                                     │
 │ 3. fetch the current image                                                 │
-│ ...and 8 more line(s)                                                      │
+│ v 8 more: down to scroll                                                   │
 │ Removal dry run: Container p-api-1, Container p-redis-1                    │
 │ Left alone: Network shared (still in use by something outside this stack)  │
 ╰────────────────────────────────────────────────────────────────────────────╯
 
-↑↓ move  space tick  enter review  esc cancel  ? explain
+pgup/pgdown scroll  ↑↓ move  space tick  enter review  esc cancel  ? explain

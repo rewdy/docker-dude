@@ -13,8 +13,8 @@
 │ directory /w/api up -d                                                     │
 │                                                                            │
 │ The stack was started again on fresh images.                               │
+│ Kept: Network shared (still in use by something outside this stack)        │
 ╰────────────────────────────────────────────────────────────────────────────╯
-· · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
 LOG ╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
 $ docker compose -p vylor-chat-api -f /w/api/compose.yml \               ok 20ms
   --project-directory /w/api build --pull api

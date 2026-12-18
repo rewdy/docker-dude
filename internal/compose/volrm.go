@@ -86,19 +86,23 @@ func RemoveVolumes(ctx context.Context, ex runner.Executor, requested []Volume) 
 	for _, want := range requested {
 		r := RemoveResult{Volume: want}
 
-		if known {
-			now, exists := current[want.Name]
-			switch {
-			case !exists:
-				r.Outcome, r.Reason = Skipped, "It no longer exists."
-				rep.Results = append(rep.Results, r)
-				continue
-			case now.InUse():
-				r.Outcome = Skipped
-				r.Reason = "It is in use by a container now, so it was left alone."
-				rep.Results = append(rep.Results, r)
-				continue
-			}
+		if !known {
+			r.Outcome = Skipped
+			r.Reason = "Docker's usage could not be re-read, so the volume was left alone."
+			rep.Results = append(rep.Results, r)
+			continue
+		}
+		now, exists := current[want.Name]
+		switch {
+		case !exists:
+			r.Outcome, r.Reason = Skipped, "It no longer exists."
+			rep.Results = append(rep.Results, r)
+			continue
+		case now.InUse():
+			r.Outcome = Skipped
+			r.Reason = "It is in use by a container now, so it was left alone."
+			rep.Results = append(rep.Results, r)
+			continue
 		}
 
 		res := ex.Run(ctx, RemoveArgs(want.Name)...)

@@ -38,6 +38,9 @@ func (f *fakeVolumes) count() int {
 func volHarness(t *testing.T) (Model, *fakeVolumes) {
 	t.Helper()
 	m, _ := boot(t, newBackend())
+	// Pin the table's clock to the fixture date: sampleVolumes derives ages from
+	// volNow, so rendering with time.Now would drift the goldens day by day.
+	m.vols.table = pinnedVolTable()
 	fv := &fakeVolumes{vols: sampleVolumes()}
 	return m.WithVolumes(fv), fv
 }

@@ -16,9 +16,9 @@
 │    docker image rm p-api                                                   │
 │ 3. remove the image busybox:1                                              │
 │    docker image rm busybox:1                                               │
-│ ...and 16 more line(s)                                                     │
+│ v 16 more: down to scroll                                                  │
 │ Removal dry run: Container p-api-1, Container p-redis-1, Volume vylor-cha… │
 │ Left alone: Network shared (still in use by something outside this stack)  │
 ╰────────────────────────────────────────────────────────────────────────────╯
 
-↑↓ move  space tick  enter review  esc cancel  ? explain
+pgup/pgdown scroll  ↑↓ move  space tick  enter review  esc cancel  ? explain

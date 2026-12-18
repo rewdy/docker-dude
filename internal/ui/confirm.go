@@ -21,20 +21,27 @@ type line struct {
 // confirm is a destructive-action prompt. With name == "" a single `y`
 // confirms; otherwise the user must type name exactly and press enter.
 type confirm struct {
-	title    string
-	body     []line
-	danger   bool // red chrome instead of amber
-	name     string
-	typed    string
-	mismatch bool
-	onYes    func() tea.Cmd
+	title         string
+	body          []line
+	danger        bool // red chrome instead of amber
+	name          string
+	typed         string
+	mismatch      bool
+	onYes         func() tea.Cmd
+	window        listWindow // long target lists are paged
+	hidden        int        // entries not visible at the last render
+	promptVisible bool       // set false when the prompt cannot fit
 }
 
 func (c *confirm) hints() []hint {
-	if c.name != "" {
-		return []hint{{"enter", "confirm"}, {"ctrl+u", "clear"}, {"esc", "cancel"}}
+	h := []hint{}
+	if c.hidden > 0 {
+		h = append(h, hint{"↑↓", "scroll"})
 	}
-	return []hint{{"y", "confirm"}, {"n/esc", "cancel"}}
+	if c.name != "" {
+		return append(h, hint{"enter", "confirm"}, hint{"ctrl+u", "clear"}, hint{"esc", "cancel"})
+	}
+	return append(h, hint{"y", "confirm"}, hint{"n/esc", "cancel"})
 }
 
 func (c *confirm) update(k tea.KeyMsg) (modal, tea.Cmd) {
@@ -43,16 +50,34 @@ func (c *confirm) update(k tea.KeyMsg) (modal, tea.Cmd) {
 	}
 	if c.name == "" {
 		switch k.String() {
+		case "up":
+			c.window.move(-1)
+		case "down":
+			c.window.move(1)
+		case "k":
+			c.window.move(-1)
+		case "j":
+			c.window.move(1)
 		case "y":
-			return nil, c.onYes()
+			if c.promptVisible {
+				return nil, c.onYes()
+			}
 		case "n":
 			return nil, nil
 		}
 		return c, nil
 	}
+	switch k.String() {
+	case "up":
+		c.window.move(-1)
+		return c, nil
+	case "down":
+		c.window.move(1)
+		return c, nil
+	}
 	switch k.Type {
 	case tea.KeyEnter:
-		if c.typed == c.name {
+		if c.typed == c.name && c.promptVisible {
 			return nil, c.onYes()
 		}
 		c.mismatch = true
@@ -73,27 +98,30 @@ func (c *confirm) update(k tea.KeyMsg) (modal, tea.Cmd) {
 	return c, nil
 }
 
-func (c *confirm) view(width, _ int, _ theme.Glyphs) string {
+func (c *confirm) view(width, height int, _ theme.Glyphs) string {
 	accent := theme.Amber
 	if c.danger {
 		accent = theme.Red
 	}
 	boxW := min(width-2, 76)
 	inner := max(boxW-4, 10)
-	wrap := lipgloss.NewStyle().Width(inner)
 
-	rows := []string{theme.Fg(accent).Bold(true).Render(c.title), ""}
+	head := []string{theme.Fg(accent).Bold(true).Render(c.title), ""}
+	var flex []string
 	for _, l := range c.body {
-		rows = append(rows, wrap.Render(theme.Fg(l.color).Render(l.text)))
+		flex = append(flex, wrapLines(theme.Fg(l.color).Render(l.text), inner)...)
 	}
+	tail := []string{}
 	if c.name != "" {
-		rows = append(rows, "",
+		tail = append(tail, "",
 			theme.Fg(theme.Mint).Render(fmt.Sprintf("Type %q to confirm:", c.name)),
 			theme.Fg(accent).Bold(true).Render("> "+c.typed+"_"))
 		if c.mismatch {
-			rows = append(rows, theme.Fg(theme.Red).Render("That doesn't match the stack name. Nothing was changed."))
+			tail = append(tail, theme.Fg(theme.Red).Render("That doesn't match the stack name. Nothing was changed."))
 		}
 	}
+	rows, hidden, tailFits := pagedRows(head, flex, tail, max(height-2, 1), &c.window)
+	c.hidden, c.promptVisible = hidden, tailFits
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(accent)).
@@ -102,15 +130,9 @@ func (c *confirm) view(width, _ int, _ theme.Glyphs) string {
 		Render(strings.Join(rows, "\n"))
 }
 
-const maxListed = 8
-
 func itemLines(items []compose.Item, reasons map[compose.Item]string, color string) []line {
 	var out []line
-	for i, it := range items {
-		if i == maxListed {
-			out = append(out, line{fmt.Sprintf("  ...and %d more", len(items)-maxListed), color})
-			break
-		}
+	for _, it := range items {
 		text := fmt.Sprintf("  %s %s", it.Kind, it.Name)
 		if r := reasons[it]; r != "" {
 			text += " (" + r + ")"
@@ -123,7 +145,7 @@ func itemLines(items []compose.Item, reasons map[compose.Item]string, color stri
 // downConfirm builds the prompt for `down` from its dry-run preview. Plain down
 // needs one keypress; deleting volumes needs the stack name typed.
 func downConfirm(stack string, p compose.Preview, withVolumes bool, onYes func() tea.Cmd) *confirm {
-	c := &confirm{onYes: onYes}
+	c := &confirm{onYes: onYes, promptVisible: true}
 	if len(p.Remove) == 0 {
 		c.body = append(c.body, line{"Nothing to remove: no containers or networks of this stack exist.", theme.Mint})
 	} else {

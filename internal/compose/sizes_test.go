@@ -127,3 +127,35 @@ func TestSizeHuman(t *testing.T) {
 		}
 	}
 }
+
+func TestGatherSizesFallsBackToVolumeNames(t *testing.T) {
+	f := &runner.Fake{Results: map[string]runner.Result{
+		"system df -v --format json": {ExitCode: 1, Err: errString("x")},
+		"volume ls --format json":    {Stdout: string(fixture(t, "volume_ls.ndjson"))},
+	}}
+	got := GatherSizes(context.Background(), f, Stack{Name: "ddv-proj"}, nil)
+	if got.Volumes.Known {
+		t.Fatal("a failed df -v must leave sizes unknown")
+	}
+	if !got.VolumeListKnown || len(got.VolumeList) != 2 {
+		t.Fatalf("volume names must survive a failed df -v: %+v", got)
+	}
+	seen := map[string]bool{}
+	for _, name := range got.VolumeList {
+		seen[name] = true
+	}
+	if !seen["ddv-proj_data"] || !seen["ddv-proj_empty"] {
+		t.Fatalf("unexpected volumes: %v", got.VolumeList)
+	}
+}
+
+func TestGatherSizesReportsUnknownVolumeList(t *testing.T) {
+	f := &runner.Fake{Results: map[string]runner.Result{
+		"system df -v --format json": {ExitCode: 1, Err: errString("x")},
+		"volume ls --format json":    {ExitCode: 1, Err: errString("x")},
+	}}
+	got := GatherSizes(context.Background(), f, Stack{Name: "ddv-proj"}, nil)
+	if got.VolumeListKnown {
+		t.Fatal("neither source worked, so the list must be marked unknown")
+	}
+}

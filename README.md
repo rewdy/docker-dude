@@ -133,12 +133,12 @@ Registry checks use `docker buildx imagetools inspect`, which only reads. They r
 | build cache | `docker builder prune -f`: shared by **every project** on the machine | stack name |
 | start again | fetch fresh images (`pull` / `build --pull`), then `docker compose ... up -d` | none |
 
-Sizes are shown next to each option, or `unknown` if they could not be read. Anything that deletes images, volumes or the build cache needs the exact stack name typed.
+Sizes are shown next to each option, or `unknown` if they could not be read. The volumes option stays usable when its size is unknown. Anything that deletes images, volumes or the build cache needs the exact stack name typed.
 
-- **Steps run in this order:** remove containers (and volumes), remove images, clear the build cache, fetch fresh images, start. The first failure stops the run, and the result lists what ran and what did not.
-- **Images used elsewhere are kept.** An image that a container outside the stack uses is never removed (it would break the other project); it is listed as kept with the reason. If that cannot be checked the image is kept.
+- **Steps run in this order:** remove containers (and volumes), remove images, clear the build cache, fetch fresh images, start. The first failure stops the run, and the result lists what ran and what did not. If the dry run of the removal fails, the plan cannot be reviewed and no confirmation is offered.
+- **Images used elsewhere are kept.** An image that a container outside the stack uses is never removed (it would break the other project); it is listed as kept with the reason. If that cannot be checked the image is kept. Networks left alone by the dry run are listed as kept in the result too.
 - **Nothing is removed unless starting again can work.** The compose files and their variables are checked first; an unset variable refuses the wizard before anything is touched.
-- **After a failure part-way,** the stack may be down. The result says so and shows the exact failed command.
+- **After a failure part-way,** the stack may be down. The result says so, shows the exact failed command, and gives the `up -d` command for the original stack with its compose files.
 
 ## Volumes view
 
@@ -170,7 +170,7 @@ Deleting a volume erases its data permanently. What you must do to confirm depen
 | one volume holding data (or of unknown size) | its exact name |
 | several volumes, any holding data | the number of volumes, e.g. `5` |
 
-A volume whose owning stack is down gets an extra warning naming the stack. Volumes are removed one at a time with `docker volume rm NAME`; usage is checked again immediately before, a volume that gained a container is skipped, and one failing never stops the rest. A result card lists what was removed, skipped (with the reason) and failed, and the space freed. `docker volume prune` is never used: it deletes whatever happens to be unused at that moment, which can differ from what you saw.
+A volume whose owning stack is down gets an extra warning naming the stack. Volumes are removed one at a time with `docker volume rm NAME`; usage is checked again immediately before, and if that check fails the volume is skipped with a reason rather than removed on the assumption that Docker will refuse it. A volume that gained a container is skipped, and one failing never stops the rest. A result card lists what was removed, skipped (with the reason) and failed, and the space freed. `docker volume prune` is never used: it deletes whatever happens to be unused at that moment, which can differ from what you saw.
 
 Sizes come from `docker system df -v`, which runs only while this view is open. If it fails, names and usage are still shown with every size unknown, and the view says why.
 

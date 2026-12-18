@@ -19,11 +19,12 @@ type Size struct {
 
 // Sizes is what each wipe option would cover.
 type Sizes struct {
-	Images     Size
-	ImageCount int
-	Volumes    Size
-	VolumeList []string // the stack's named volumes
-	BuildCache Size     // machine-wide, shared by every project
+	Images          Size
+	ImageCount      int
+	Volumes         Size
+	VolumeList      []string // the stack's named volumes
+	VolumeListKnown bool     // false when neither source could list volumes
+	BuildCache      Size     // machine-wide, shared by every project
 }
 
 // ParseSize reads docker's decimal sizes: "2MB", "3.476GB", "1.095kB", "0B".
@@ -119,7 +120,21 @@ func GatherSizes(ctx context.Context, ex runner.Executor, s Stack, images []Serv
 
 	if res := ex.Run(ctx, "system", "df", "-v", "--format", "json"); res.OK() {
 		if total, names, err := ParseVolumeSizes([]byte(res.Stdout), s.Name); err == nil {
-			out.Volumes, out.VolumeList = total, names
+			out.Volumes, out.VolumeList, out.VolumeListKnown = total, names, true
+		}
+	}
+	if !out.VolumeListKnown {
+		// df -v is the only size source, but volume ls can still say which
+		// volumes the stack owns when sizes are unavailable.
+		if res := ex.Run(ctx, "volume", "ls", "--format", "json"); res.OK() {
+			if vols, err := ParseVolumeLS([]byte(res.Stdout)); err == nil {
+				out.VolumeListKnown = true
+				for _, v := range vols {
+					if v.Owner == s.Name {
+						out.VolumeList = append(out.VolumeList, v.Name)
+					}
+				}
+			}
 		}
 	}
 	if res := ex.Run(ctx, "system", "df", "--format", "json"); res.OK() {

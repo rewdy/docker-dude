@@ -12,7 +12,7 @@
 │    --project-directory /w/api build --pull --no-cache api                  │
 │ 4. recreate the container on the new image                                 │
 │    docker compose -p vylor-chat-api -f /w/api/compose.yml \                │
-│ ...and 4 more line(s)                                                      │
+│ v 4 more: down to scroll                                                   │
 │                                                                            │
 │ Left out: job (not running: image fetched, container left stopped)         │
 │                                                                            │
@@ -21,4 +21,4 @@
 │ No cache: ON: every layer is rebuilt                                       │
 ╰────────────────────────────────────────────────────────────────────────────╯
 
-y run  t no-cache  n/esc cancel
+↑↓ scroll  y run  t no-cache  n/esc cancel

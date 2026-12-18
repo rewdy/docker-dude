@@ -22,7 +22,7 @@ The system SHALL offer a make-fresh action for the selected service, and one for
 - **THEN** the plan lists the steps for every service, choosing pull or build per service
 
 ### Requirement: Plan shown before running
-The system SHALL show the exact commands of the plan, state that matching containers will be briefly interrupted and that volumes are kept, and SHALL require a single keypress to proceed.
+The system SHALL show the exact commands of the plan, state that matching containers will be briefly interrupted and that volumes are kept, and SHALL require a single keypress to proceed. The user SHALL be able to inspect every command in the plan before confirming, regardless of terminal size.
 
 #### Scenario: Confirm
 - **WHEN** the user confirms the plan
@@ -31,6 +31,11 @@ The system SHALL show the exact commands of the plan, state that matching contai
 #### Scenario: Cancel
 - **WHEN** the user cancels the plan
 - **THEN** nothing is changed
+
+#### Scenario: Plan longer than the screen
+- **WHEN** the plan has more commands than fit on the screen
+- **THEN** the user can inspect every command before confirming
+- **AND** the number of hidden commands is shown
 
 ### Requirement: No-cache option
 The system SHALL let the user add the no-cache option to builds in the plan before confirming, and SHALL show the plan's commands change accordingly.

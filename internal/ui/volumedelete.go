@@ -172,17 +172,18 @@ func downStacks(rows []volRow) []string {
 
 // ---- the confirmation modal --------------------------------------------------
 
-const maxVolsListed = 10
-
 // volumeConfirm is the deletion prompt. The list of volumes is what shrinks on a
 // short terminal; the warning and the prompt never do.
 type volumeConfirm struct {
-	rows     []volRow
-	tier     Tier
-	answer   string // what must be typed for TierName and TierCount
-	typed    string
-	mismatch bool
-	onYes    func(rows []volRow) tea.Cmd
+	rows          []volRow
+	tier          Tier
+	answer        string // what must be typed for TierName and TierCount
+	typed         string
+	mismatch      bool
+	onYes         func(rows []volRow) tea.Cmd
+	window        listWindow // long target lists are paged
+	hidden        int        // entries not visible at the last render
+	promptVisible bool       // set false when the prompt cannot fit
 }
 
 func newVolumeConfirm(rows []volRow, onYes func([]volRow) tea.Cmd) *volumeConfirm {
@@ -190,7 +191,7 @@ func newVolumeConfirm(rows []volRow, onYes func([]volRow) tea.Cmd) *volumeConfir
 	for i, r := range rows {
 		vols[i] = r.Vol
 	}
-	c := &volumeConfirm{rows: rows, tier: tierFor(vols), onYes: onYes}
+	c := &volumeConfirm{rows: rows, tier: tierFor(vols), onYes: onYes, promptVisible: true}
 	switch c.tier {
 	case TierName:
 		c.answer = rows[0].Vol.Name
@@ -203,28 +204,46 @@ func newVolumeConfirm(rows []volRow, onYes func([]volRow) tea.Cmd) *volumeConfir
 func (c *volumeConfirm) tall() {}
 
 func (c *volumeConfirm) hints() []hint {
-	if c.tier == TierKeypress {
-		return []hint{{"y", "delete"}, {"n/esc", "cancel"}}
+	h := []hint{}
+	if c.hidden > 0 {
+		h = append(h, hint{"↑↓", "scroll"})
 	}
-	return []hint{{"enter", "confirm"}, {"ctrl+u", "clear"}, {"esc", "cancel"}}
+	if c.tier == TierKeypress {
+		return append(h, hint{"y", "delete"}, hint{"n/esc", "cancel"})
+	}
+	return append(h, hint{"enter", "confirm"}, hint{"ctrl+u", "clear"}, hint{"esc", "cancel"})
 }
 
 func (c *volumeConfirm) update(k tea.KeyMsg) (modal, tea.Cmd) {
 	if k.String() == "esc" {
 		return nil, nil
 	}
+	switch k.String() {
+	case "up":
+		c.window.move(-1)
+		return c, nil
+	case "down":
+		c.window.move(1)
+		return c, nil
+	}
 	if c.tier == TierKeypress {
 		switch k.String() {
 		case "y":
-			return nil, c.onYes(c.rows)
+			if c.promptVisible {
+				return nil, c.onYes(c.rows)
+			}
 		case "n":
 			return nil, nil
+		case "j":
+			c.window.move(1)
+		case "k":
+			c.window.move(-1)
 		}
 		return c, nil
 	}
 	switch k.Type {
 	case tea.KeyEnter:
-		if c.typed == c.answer {
+		if c.typed == c.answer && c.promptVisible {
 			return nil, c.onYes(c.rows)
 		}
 		c.mismatch = true
@@ -273,11 +292,7 @@ func (c *volumeConfirm) view(width, height int, _ theme.Glyphs) string {
 	}
 
 	var list []string
-	for i, r := range c.rows {
-		if i == maxVolsListed {
-			list = append(list, theme.Fg(theme.Dim).Render(fmt.Sprintf("  ...and %d more", len(c.rows)-maxVolsListed)))
-			break
-		}
+	for _, r := range c.rows {
 		owner := ""
 		if r.Vol.Owner != "" {
 			owner = "  (" + r.Vol.Owner + ")"
@@ -312,7 +327,8 @@ func (c *volumeConfirm) view(width, height int, _ theme.Glyphs) string {
 		tail = append(tail, theme.Fg(theme.Red).Render("That doesn't match. Nothing was deleted."))
 	}
 
-	rows := fitRowsW(head, list, tail, inner, height-2)
+	rows, hidden, tailFits := pagedRowsW(head, list, tail, inner, max(height-2, 1), &c.window)
+	c.hidden, c.promptVisible = hidden, tailFits
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(accent)).

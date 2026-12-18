@@ -32,9 +32,13 @@ type wizard struct {
 	wipe   compose.Wipe
 	cursor int
 
-	confirming bool
-	typed      string
-	mismatch   bool
+	confirming    bool
+	typed         string
+	mismatch      bool
+	refusal       string
+	window        listWindow
+	hidden        int
+	promptVisible bool
 
 	onGo func(plan compose.Plan, w compose.Wipe, kept []compose.Kept) tea.Cmd
 }
@@ -43,13 +47,15 @@ func newWizard(s compose.Stack, images []compose.ServiceImage, info compose.Wipe
 	onGo func(compose.Plan, compose.Wipe, []compose.Kept) tea.Cmd) *wizard {
 	return &wizard{
 		stack: s, images: images, info: info, cursor: optImages, onGo: onGo,
-		wipe: compose.Wipe{Start: true}, // starting again is the default
+		wipe: compose.Wipe{Start: true}, promptVisible: true, // starting again is the default
 	}
 }
 
 func (w *wizard) tall() {}
 
-func (w *wizard) hasVolumes() bool { return len(w.info.Sizes.VolumeList) > 0 }
+func (w *wizard) hasVolumes() bool {
+	return !w.info.Sizes.VolumeListKnown || len(w.info.Sizes.VolumeList) > 0
+}
 
 // plan builds the plan for the current choices.
 func (w *wizard) plan() (compose.Plan, []compose.Kept) {
@@ -60,13 +66,17 @@ func (w *wizard) plan() (compose.Plan, []compose.Kept) {
 func (w *wizard) needsName() bool { return w.wipe.Destructive() }
 
 func (w *wizard) hints() []hint {
+	h := []hint{}
+	if w.hidden > 0 {
+		h = append(h, hint{"pgup/pgdown", "scroll"})
+	}
 	if w.confirming {
 		if w.needsName() {
-			return []hint{{"enter", "confirm"}, {"ctrl+u", "clear"}, {"esc", "back"}}
+			return append(h, hint{"enter", "confirm"}, hint{"ctrl+u", "clear"}, hint{"esc", "back"})
 		}
-		return []hint{{"y", "run"}, {"n/esc", "back"}}
+		return append(h, hint{"y", "run"}, hint{"n/esc", "back"})
 	}
-	return []hint{{"↑↓", "move"}, {"space", "tick"}, {"enter", "review"}, {"?", "explain"}, {"esc", "cancel"}}
+	return append(h, hint{"↑↓", "move"}, hint{"space", "tick"}, hint{"enter", "review"}, hint{"?", "explain"}, hint{"esc", "cancel"})
 }
 
 func (w *wizard) toggle() {
@@ -92,6 +102,12 @@ func (w *wizard) update(k tea.KeyMsg) (modal, tea.Cmd) {
 		return w.updateConfirm(k)
 	}
 	switch k.String() {
+	case "pgup":
+		w.window.move(-1)
+		return w, nil
+	case "pgdown":
+		w.window.move(1)
+		return w, nil
 	case "esc", "q":
 		return nil, nil
 	case "up", "k":
@@ -101,6 +117,10 @@ func (w *wizard) update(k tea.KeyMsg) (modal, tea.Cmd) {
 	case " ", "x":
 		w.toggle()
 	case "enter":
+		if w.info.PreviewErr != "" {
+			w.refusal = "Cannot review the plan: " + w.info.PreviewErr
+			return w, nil
+		}
 		w.confirming, w.typed, w.mismatch = true, "", false
 	}
 	return w, nil
@@ -115,6 +135,9 @@ func (w *wizard) updateConfirm(k tea.KeyMsg) (modal, tea.Cmd) {
 		return back()
 	}
 	run := func() (modal, tea.Cmd) {
+		if !w.promptVisible || w.info.PreviewErr != "" {
+			return w, nil
+		}
 		p, kept := w.plan()
 		return nil, w.onGo(p, w.wipe, kept)
 	}
@@ -163,20 +186,56 @@ func (w *wizard) view(width, height int, g theme.Glyphs) string {
 	if w.confirming {
 		flex, tail = w.confirmRows(inner)
 	} else {
-		// The options are what the user is working with, so they never shrink.
-		head = append(head, w.optionRows(inner)...)
+		// On a short screen the full option rows would leave no room for any
+		// command. Keep the choices visible in one line so the plan stays
+		// reviewable; on a normal screen they get their usual rows.
+		if height < 20 {
+			head = append(head, theme.Fg(theme.Mint).Render(w.compactOptions(inner)))
+		} else {
+			head = append(head, w.optionRows(inner)...)
+		}
 		head = append(head, "", theme.Fg(theme.Dim).Render("Steps, in order:"))
 		flex, tail = w.stepRows(inner)
 	}
 
-	// 2 border rows. The list is what shrinks; title and prompt always stay.
-	rows := fitRows(head, flex, tail, height-2)
+	rows, hidden, tailFits := pagedRows(head, flex, tail, max(height-2, 1), &w.window)
+	w.hidden, w.promptVisible = hidden, tailFits
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(accent)).
 		Padding(0, 1).
 		Width(boxW - 2).
 		Render(strings.Join(rows, "\n"))
+}
+
+// compactOptions keeps every choice on one row on short screens. The cursor
+// marker still shows which option Space toggles.
+func (w *wizard) compactOptions(inner int) string {
+	opts := []struct {
+		label       string
+		on, enabled bool
+	}{
+		{"Images", w.wipe.Images, true},
+		{"Volumes", w.wipe.Volumes, w.hasVolumes()},
+		{"Cache (all projects)", w.wipe.BuildCache, true},
+		{"Start again", w.wipe.Start, true},
+	}
+	parts := make([]string, 0, len(opts))
+	for i, o := range opts {
+		box := "[ ]"
+		if o.on {
+			box = "[x]"
+		}
+		if !o.enabled {
+			box = "[-]"
+		}
+		mark := "  "
+		if i+optImages == w.cursor {
+			mark = "> "
+		}
+		parts = append(parts, mark+box+" "+o.label)
+	}
+	return truncate(strings.Join(parts, "  "), inner)
 }
 
 func (w *wizard) optionRows(inner int) []string {
@@ -186,9 +245,12 @@ func (w *wizard) optionRows(inner int) []string {
 		color         string
 	}
 	s := w.info.Sizes
-	vol := "none for this stack"
-	if w.hasVolumes() {
-		vol = fmt.Sprintf("%s in %d volume(s): databases and uploads live here", s.Volumes.Human(), len(s.VolumeList))
+	vol := "unknown"
+	if w.info.Sizes.VolumeListKnown {
+		vol = "none for this stack"
+		if w.hasVolumes() {
+			vol = fmt.Sprintf("%s in %d volume(s): databases and uploads live here", s.Volumes.Human(), len(s.VolumeList))
+		}
 	}
 	opts := [numOpts]opt{
 		optContainers: {"Containers and networks", "always removed", true, false, theme.Mint},
@@ -236,6 +298,9 @@ func (w *wizard) optionRows(inner int) []string {
 // the images that are being kept.
 func (w *wizard) stepRows(inner int) (flex, tail []string) {
 	plan, kept := w.plan()
+	if w.refusal != "" {
+		tail = append(tail, theme.Fg(theme.Red).Render(truncate(w.refusal, inner)), "")
+	}
 	for i, st := range plan.Steps {
 		flex = append(flex, theme.Fg(theme.Dim).Render(truncate(fmt.Sprintf("%d. %s", i+1, st.Note), inner)))
 		for _, l := range wrapParts(st.Parts(), inner-3, inner-3) {

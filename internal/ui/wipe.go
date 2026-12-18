@@ -35,13 +35,14 @@ func (m Model) WithWipe(src WipeSource) Model {
 // wizard opens, because the stack leaves the stack list the moment its
 // containers are removed and could no longer be found afterwards.
 type wipeRun struct {
-	active bool
-	stack  compose.Stack
-	plan   compose.Plan
-	wipe   compose.Wipe
-	kept   []compose.Kept
-	idx    int
-	done   []string // command lines of completed steps
+	active  bool
+	stack   compose.Stack
+	plan    compose.Plan
+	wipe    compose.Wipe
+	kept    []compose.Kept
+	preview compose.Preview // dry-run resources reported as kept
+	idx     int
+	done    []string // command lines of completed steps
 }
 
 // Messages for the wizard.
@@ -55,10 +56,11 @@ type (
 		imgErr error
 	}
 	startWipeMsg struct {
-		stack compose.Stack
-		plan  compose.Plan
-		wipe  compose.Wipe
-		kept  []compose.Kept
+		stack   compose.Stack
+		plan    compose.Plan
+		wipe    compose.Wipe
+		kept    []compose.Kept
+		preview compose.Preview
 	}
 	wipeStepMsg struct {
 		idx int
@@ -126,7 +128,9 @@ func (m Model) onWipePrep(msg wipePrepMsg) (Model, tea.Cmd) {
 		return refuse(outcome + " Could not read the stack's images: " + firstLineOf(msg.imgErr.Error()))
 	}
 	m.modal = newWizard(msg.stack, msg.images, msg.info, func(p compose.Plan, w compose.Wipe, kept []compose.Kept) tea.Cmd {
-		return func() tea.Msg { return startWipeMsg{stack: msg.stack, plan: p, wipe: w, kept: kept} }
+		return func() tea.Msg {
+			return startWipeMsg{stack: msg.stack, plan: p, wipe: w, kept: kept, preview: msg.info.Preview}
+		}
 	})
 	return m, nil
 }
@@ -135,7 +139,7 @@ func (m Model) startWipe(msg startWipeMsg) (Model, tea.Cmd) {
 	if m.wipeRun.active || m.running.active || m.vols.deleting.active || m.act == nil || msg.plan.Empty() {
 		return m, nil
 	}
-	m.wipeRun = wipeRun{active: true, stack: msg.stack, plan: msg.plan, wipe: msg.wipe, kept: msg.kept}
+	m.wipeRun = wipeRun{active: true, stack: msg.stack, plan: msg.plan, wipe: msg.wipe, kept: msg.kept, preview: msg.preview}
 	m.busy++
 	m.busyLabel = stepLabel(msg.plan, 0)
 	m.notice = notice{}
@@ -200,7 +204,7 @@ func (m Model) endWipe(run wipeRun, failed *runner.Result) (Model, tea.Cmd) {
 		add("", "")
 		if run.idx > 0 && run.plan.Steps[0].Kind == compose.StepDown {
 			add(theme.Amber, "The stack is currently DOWN: its containers were already removed. "+
-				"Fix the problem above and run the failed command, or press W to try again.")
+				"Fix the problem above, then start it again with: "+run.stack.CommandLine("up", "-d")+".")
 		} else {
 			add(theme.Green, "Nothing was removed: the stack is as it was.")
 		}
@@ -219,6 +223,9 @@ func (m Model) endWipe(run wipeRun, failed *runner.Result) (Model, tea.Cmd) {
 	}
 	for _, k := range run.kept {
 		add(theme.Dim, "Kept: "+k.Ref+" ("+k.Reason+")")
+	}
+	for _, it := range run.preview.Kept {
+		add(theme.Dim, "Kept: "+it.Kind+" "+it.Name+" ("+run.preview.Reasons[it]+")")
 	}
 	card.lines = lines
 	m.modal = card

@@ -149,18 +149,22 @@ func TestRemoveVolumesMissingVolumeIsASkip(t *testing.T) {
 	}
 }
 
-// If usage cannot be re-read, deletion is still safe: docker itself refuses a
-// volume that is in use.
+// If usage cannot be re-read, deletion is not safe: Docker may refuse a volume
+// that became used, so the volume is skipped with a reason instead.
 func TestRemoveVolumesWhenTheRereadFails(t *testing.T) {
 	a := vol("a", 7, true, 0)
 	f := &runner.Fake{Results: map[string]runner.Result{
 		"system df -v --format json": {ExitCode: 1, Err: errString("x")},
 		"volume ls --format json":    {ExitCode: 1, Err: errString("x")},
-		rmKey("a"):                   {},
 	}}
 	rep := RemoveVolumes(context.Background(), f, []Volume{a})
-	if rep.Results[0].Outcome != Removed {
+	if rep.Results[0].Outcome != Skipped || !strings.Contains(rep.Results[0].Reason, "usage") {
 		t.Fatalf("result: %+v", rep.Results[0])
+	}
+	for _, call := range f.Calls {
+		if strings.Join(call, " ") == "volume rm a" {
+			t.Fatal("a volume with unknown usage must not be removed")
+		}
 	}
 }
 

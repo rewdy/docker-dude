@@ -375,15 +375,22 @@ func TestDownWithNothingToRemoveSaysSo(t *testing.T) {
 	}
 }
 
-func TestDownPreviewTruncatesLongLists(t *testing.T) {
+func TestDownPreviewPagesLongLists(t *testing.T) {
 	m, fa, _ := withActions(t)
 	fa.preview = compose.Preview{}
 	for i := range 12 {
 		fa.preview.Remove = append(fa.preview.Remove, compose.Item{Kind: "Container", Name: "c" + string(rune('a'+i))})
 	}
+	m = run(t, m, tea.WindowSizeMsg{Width: 80, Height: 16})
 	m = run(t, m, key("d"))
-	if !strings.Contains(m.View(), "...and 4 more") {
-		t.Fatalf("expected truncation marker:\n%s", m.View())
+	if !strings.Contains(flatten(m.View()), "more: down to scroll") {
+		t.Fatalf("expected a paging marker:\n%s", m.View())
+	}
+	for range 12 {
+		m = run(t, m, key("down"))
+	}
+	if !strings.Contains(flatten(m.View()), "Container cl") {
+		t.Fatalf("the last target cannot be reached:\n%s", m.View())
 	}
 }
 

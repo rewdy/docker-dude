@@ -37,9 +37,14 @@ func sampleStacksForVolumes() []compose.Stack {
 	return []compose.Stack{{Name: "web", Running: 2}, {Name: "litellm", Running: 0}}
 }
 
-func newVolTable() *volumeTable {
+func pinnedVolTable() *volumeTable {
 	t := newVolumeTable()
 	t.now = func() time.Time { return volNow }
+	return t
+}
+
+func newVolTable() *volumeTable {
+	t := pinnedVolTable()
 	t.setVolumes(sampleVolumes(), sampleStacksForVolumes())
 	return t
 }

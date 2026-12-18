@@ -11,11 +11,11 @@
 │   docker compose -p vylor-chat-api -f /w/api/compose.yml --project-directory /w/api pull redis   │
 │ Not run: 2 step(s)                                                                               │
 │                                                                                                  │
-│ The stack is currently DOWN: its containers were already removed. Fix the problem above and run  │
-│ the failed command, or press W to try again.                                                     │
+│ The stack is currently DOWN: its containers were already removed. Fix the problem above, then    │
+│ start it again with: docker compose -p vylor-chat-api -f /w/api/compose.yml --project-directory  │
+│ /w/api up -d.                                                                                    │
+│ Kept: Network shared (still in use by something outside this stack)                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-· · · · · · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
-· · · · · · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
 · · · · · · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
 · · · · · · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·
 · · · · · · · · · · · · · · ·  · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·

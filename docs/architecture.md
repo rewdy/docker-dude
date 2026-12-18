@@ -59,7 +59,7 @@ Each statement below was observed against the real CLI; the fixtures are in `int
 
 - **`down --rmi all` untags images other projects use.** Probed with a throwaway image: the tag disappears and the other project must re-pull, and the dry run does not say which images are shared. The wizard removes images one at a time with `docker image rm` and first asks Docker which containers outside the stack (by compose project label, not by name) use each image; those images are kept and listed. If that check fails the image is kept.
 - **`down --rmi local` is project-scoped** (it removed only the stack's own dangling images and left another project's), but explicit removal is used so the preview shows every command.
-- **Volume sizes come from `docker system df -v`**, matched by the compose project label. An empty volume reports `0B`; a size that cannot be parsed makes the total unknown rather than zero (`df_v.json`, `df_totals.ndjson`).
+- **Volume sizes come from `docker system df -v`**, matched by the compose project label. An empty volume reports `0B`; a size that cannot be parsed makes the total unknown rather than zero (`df_v.json`, `df_totals.ndjson`). When `df -v` fails, the wizard still gets the stack's volume names from a label-filtered `docker volume ls` and leaves sizes unknown, so the volumes option stays usable.
 - **The build cache is machine-wide.** `docker builder prune -f` affects every project, so the wizard says so beside the option and in its explainer.
 - **The stack's files are captured before the first destructive step.** The stack leaves `compose ls` the moment its containers are removed, so later steps (fetch, start) could not find it otherwise.
 - **Nothing is removed unless starting again can work.** The environment check and image listing run first; an unset variable refuses before any state changes.
@@ -83,7 +83,7 @@ Each statement below was observed against the real CLI; fixtures are in `interna
 - **`docker run -v NAME` silently creates a volume that does not exist.** Found by the live test: peeking at a missing volume reported it as empty and left a new volume behind. Peek therefore checks the volume exists first.
 - **`volume rm a b c` continues past a failure**: it prints each removed name on stdout, each failure on stderr, and exits 1 (`rm_stdout.txt`, `rm_stderr.txt`). The app instead removes one volume per command so every command is logged and each failure is attributed.
 - **`volume prune` deletes whatever is unused at that moment**, which can differ from what the user saw, so it is never used.
-- **Usage is re-read immediately before deleting.** A volume that gained a container since it was marked is skipped and named; Docker's own refusal is reported as a skip, not a failure.
+- **Usage is re-read immediately before deleting.** A volume that gained a container since it was marked is skipped and named; Docker's own refusal is reported as a skip, not a failure. If the re-read itself fails, the volume is skipped with that reason rather than deleted on the assumption that Docker will refuse it.
 
 ### Opt-in test against real volumes
 

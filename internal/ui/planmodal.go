@@ -16,19 +16,26 @@ import (
 // planModal shows the exact commands a make-fresh will run and asks for one
 // keypress. The no-cache toggle is offered only when the plan builds something.
 type planModal struct {
-	plan   compose.Plan
-	images []compose.ServiceImage
-	onYes  func(compose.Plan) tea.Cmd
+	plan          compose.Plan
+	images        []compose.ServiceImage
+	onYes         func(compose.Plan) tea.Cmd
+	window        listWindow
+	hidden        int
+	promptVisible bool
 }
 
 func newPlanModal(p compose.Plan, images []compose.ServiceImage, onYes func(compose.Plan) tea.Cmd) *planModal {
-	return &planModal{plan: p, images: images, onYes: onYes}
+	return &planModal{plan: p, images: images, onYes: onYes, promptVisible: true}
 }
 
 func (p *planModal) tall() {}
 
 func (p *planModal) hints() []hint {
-	h := []hint{{"y", "run"}}
+	h := []hint{}
+	if p.hidden > 0 {
+		h = append(h, hint{"↑↓", "scroll"})
+	}
+	h = append(h, hint{"y", "run"})
 	if p.plan.HasBuild() {
 		h = append(h, hint{"t", "no-cache"})
 	}
@@ -37,8 +44,14 @@ func (p *planModal) hints() []hint {
 
 func (p *planModal) update(k tea.KeyMsg) (modal, tea.Cmd) {
 	switch k.String() {
+	case "up":
+		p.window.move(-1)
+	case "down":
+		p.window.move(1)
 	case "y":
-		return nil, p.onYes(p.plan)
+		if p.promptVisible {
+			return nil, p.onYes(p.plan)
+		}
 	case "n", "esc":
 		return nil, nil
 	case "t":
@@ -109,8 +122,8 @@ func (p *planModal) view(width, height int, _ theme.Glyphs) string {
 		tail = append(tail, theme.Fg(theme.Mint).Render("No cache: "+state))
 	}
 
-	// Keep the box inside the screen: shorten the command list, never the notes.
-	rows := fitRows(head, steps, tail, height-2)
+	rows, hidden, tailFits := pagedRows(head, steps, tail, max(height-2, 1), &p.window)
+	p.hidden, p.promptVisible = hidden, tailFits
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color(theme.Amber)).

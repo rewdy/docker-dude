@@ -22,10 +22,11 @@ func (f *fakeWipe) Info(context.Context, compose.Stack, []compose.ServiceImage) 
 func wipeInfo(volumes bool) compose.WipeInfo {
 	info := compose.WipeInfo{
 		Sizes: compose.Sizes{
-			Images:     compose.Size{Bytes: 800_000_000, Known: true},
-			ImageCount: 3,
-			Volumes:    compose.Size{Known: true},
-			BuildCache: compose.Size{Bytes: 3_476_000_000, Known: true},
+			Images:          compose.Size{Bytes: 800_000_000, Known: true},
+			ImageCount:      3,
+			Volumes:         compose.Size{Known: true},
+			VolumeListKnown: true,
+			BuildCache:      compose.Size{Bytes: 3_476_000_000, Known: true},
 		},
 		Elsewhere: map[string][]string{},
 		Preview: compose.Preview{
@@ -478,12 +479,19 @@ func TestFailureMidwayStopsReportsAndSaysTheStackIsDown(t *testing.T) {
 	for _, want := range []string{
 		"Completed:", "Failed:", "Not run:", "pull redis",
 		"The stack is currently DOWN",
-		"press W to try again",
+		"start it again with: docker compose -p vylor-chat-api -f /w/api/compose.yml --project-directory /w/api up -d",
 		"pull access denied",
 	} {
 		if !strings.Contains(v, want) {
 			t.Errorf("missing %q:\n%s", want, v)
 		}
+	}
+	if strings.Contains(v, "press W") {
+		t.Error("recovery must not point at whatever stack is now selected")
+	}
+	m.stacks.sel = 1 // the cursor may have moved after the stack left the list
+	if !strings.Contains(flatten(m.View()), "docker compose -p vylor-chat-api -f /w/api/compose.yml") {
+		t.Error("the recovery command must still name the original stack")
 	}
 	if m.wipeRun.active || m.busy != 0 {
 		t.Fatalf("state leaked")
@@ -648,5 +656,68 @@ func TestFitRowsNeverDropsHeadOrTail(t *testing.T) {
 		if len(out) == 0 || out[len(out)-1] != "T3" {
 			t.Errorf("room %d: the last tail row (the prompt) must stay last: %v", room, out)
 		}
+	}
+}
+
+func TestWizardCanPageThroughEveryCommand(t *testing.T) {
+	m, _, _, _ := wipeHarness(t, true)
+	m = openWizard(t, m)
+	m = run(t, m, tea.WindowSizeMsg{Width: 80, Height: 16})
+	_ = m.View() // the renderer records the hidden count for the key handler
+	if wiz(m).hidden <= 0 {
+		t.Fatal("a long plan should say how many commands are hidden")
+	}
+	for range 20 {
+		m = run(t, m, key("pgdown"))
+	}
+	if wiz(m).window.first <= 0 || !strings.Contains(flatten(m.View()), "above") {
+		t.Fatalf("the plan did not scroll to the last commands:\n%s", m.View())
+	}
+}
+
+func TestWizardRefusesConfirmationOnDryRunFailure(t *testing.T) {
+	m, _, _, _ := wipeHarness(t, true)
+	m = openWizard(t, m)
+	wiz(m).info.PreviewErr = "compose could not read the files"
+	m = run(t, m, key("enter"))
+	if w, ok := m.modal.(*wizard); !ok || w.confirming {
+		t.Fatalf("a failed dry run must not open confirmation: %T", m.modal)
+	}
+	if !strings.Contains(flatten(m.View()), "Cannot review the plan: compose could not read the files") {
+		t.Fatalf("the refusal is not explained:\n%s", m.View())
+	}
+	wiz(m).info.PreviewErr = ""
+	m = run(t, m, key("enter"))
+	if w, ok := m.modal.(*wizard); !ok || !w.confirming {
+		t.Fatalf("normal dry runs still open confirmation: %T", m.modal)
+	}
+}
+
+func TestWizardUnknownVolumeListKeepsOptionUsable(t *testing.T) {
+	m, _, _, fw := wipeHarness(t, true)
+	fw.info.Sizes.VolumeListKnown = false
+	fw.info.Sizes.Volumes = compose.Size{}
+	m = openWizard(t, m)
+	v := flatten(m.View())
+	if !strings.Contains(v, "Volumes - unknown") {
+		t.Fatalf("unknown volume list not shown:\n%s", v)
+	}
+	m = tick(t, m, optVolumes)
+	if !wiz(m).wipe.Volumes {
+		t.Fatal("an unknown volume list must not disable the option")
+	}
+}
+
+func TestWipeResultListsSharedNetworksAsKept(t *testing.T) {
+	m, _, _, _ := wipeHarness(t, true)
+	m = fullWipe(t, m)
+	v := flatten(m.View())
+	for _, want := range []string{"Kept: Network shared", "still in use by something outside this stack"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("missing %q:\n%s", want, v)
+		}
+	}
+	if strings.Contains(v, "Failed:") {
+		t.Fatal("a kept shared network is not a failure")
 	}
 }

@@ -30,7 +30,7 @@ The system SHALL toggle pause on the selected stack or container: pause if runni
 - **THEN** the container is unpaused
 
 ### Requirement: Down with preview
-The system SHALL show a dry-run preview of what `down` will remove before running it, then require a single keypress confirmation.
+The system SHALL show a dry-run preview of what `down` will remove before running it, then require a single keypress confirmation. The user SHALL be able to inspect every target in the preview before confirming, and the system SHALL NOT offer a confirmation when the dry run failed.
 
 #### Scenario: Preview shown
 - **WHEN** the user presses the down key on a stack
@@ -45,8 +45,18 @@ The system SHALL show a dry-run preview of what `down` will remove before runnin
 - **WHEN** the user cancels the preview
 - **THEN** nothing is changed
 
+#### Scenario: Preview longer than the screen
+- **WHEN** the preview contains more targets than fit on the screen
+- **THEN** the user can inspect all of them before confirming
+- **AND** the number of hidden targets is shown
+
+#### Scenario: Dry run fails
+- **WHEN** the dry run fails
+- **THEN** no confirmation is offered
+- **AND** the failure is explained and nothing is changed
+
 ### Requirement: Destructive actions require typed confirmation
-The system SHALL require the user to type the stack name before running any action that deletes volumes or images.
+The system SHALL require the user to type the stack name before running any action that deletes volumes or images. The warning and the typed prompt SHALL stay visible at every supported terminal size, and an action SHALL not run when the prompt is not visible.
 
 #### Scenario: Down with volumes
 - **WHEN** the user requests down with volume removal
@@ -56,6 +66,11 @@ The system SHALL require the user to type the stack name before running any acti
 #### Scenario: Wrong name
 - **WHEN** the typed text does not match the stack name
 - **THEN** the action does not run
+
+#### Scenario: Short terminal
+- **WHEN** the confirmation is shown on a short terminal
+- **THEN** the warning and the typed prompt remain on screen
+- **AND** the target list is shortened with an indication of what is hidden
 
 ### Requirement: Interactive shell
 The system SHALL open an interactive shell inside the selected container, handing over the terminal and returning to the app when the shell exits.

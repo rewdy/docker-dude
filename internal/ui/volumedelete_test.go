@@ -398,7 +398,14 @@ func TestPromptAndWarningSurviveShortTerminals(t *testing.T) {
 			t.Errorf("height %d: %d lines overflow", h, lines)
 		}
 	}
-	if !strings.Contains(flatten(newVolumeConfirm(rows, nil).view(100, 40, theme.Unicode)), "...and 20 more") {
-		t.Error("a long list says how many it is not showing")
+	c := newVolumeConfirm(rows, nil)
+	if !strings.Contains(flatten(c.view(100, 16, theme.Unicode)), "more: down to scroll") {
+		t.Error("a long list does not say how many targets are hidden")
+	}
+	for range 40 {
+		_, _ = c.update(tea.KeyMsg{Type: tea.KeyDown})
+	}
+	if !strings.Contains(flatten(c.view(100, 16, theme.Unicode)), rows[len(rows)-1].Vol.Name) {
+		t.Error("the last target cannot be reached by scrolling")
 	}
 }
